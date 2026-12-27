@@ -17,7 +17,14 @@ import { formatCurrency, buildOrderMessage, buildWhatsAppUrl } from "@/lib/whats
 import { DEFAULT_SETTINGS } from "@/lib/settings-defaults";
 import { Turnstile, turnstileConfigured } from "@/components/ui/Turnstile";
 import { useCart } from "@/lib/cart-context";
+import { isFreeShipping, type DeliveryZone } from "@/lib/shipping";
 import { savePlacedOrder } from "@/lib/placed-order";
+
+const DELIVERY_OPTIONS: { value: DeliveryZone | "pickup"; label: string }[] = [
+    { value: "pickup", label: "Retiro (lo coordinamos por WhatsApp)" },
+    { value: "caba", label: "Envío en CABA" },
+    { value: "other", label: "Envío fuera de CABA o al interior" },
+];
 
 export function CheckoutView() {
     const router = useRouter();
@@ -33,9 +40,10 @@ export function CheckoutView() {
     });
     const [turnstileToken, setTurnstileToken] = useState("");
     const [turnstileReset, setTurnstileReset] = useState(0);
-    const [requiresDelivery, setRequiresDelivery] = useState(false);
+    // "pickup" = retira; si no, la zona a la que se envía
+    const [delivery, setDelivery] = useState<DeliveryZone | "pickup">("pickup");
+    const requiresDelivery = delivery !== "pickup";
     const [freeShippingThreshold, setFreeShippingThreshold] = useState(Number(DEFAULT_SETTINGS.free_shipping_threshold));
-    const [deliveryCostBase, setDeliveryCostBase] = useState(Number(DEFAULT_SETTINGS.delivery_cost));
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
 
@@ -48,10 +56,6 @@ export function CheckoutView() {
                 setFreeShippingThreshold(
                     Number(data.settings?.free_shipping_threshold) ||
                         Number(DEFAULT_SETTINGS.free_shipping_threshold)
-                );
-                setDeliveryCostBase(
-                    Number(data.settings?.delivery_cost) ||
-                        Number(DEFAULT_SETTINGS.delivery_cost)
                 );
             } catch (error) {
                 console.error(error);
@@ -70,10 +74,10 @@ export function CheckoutView() {
         }
     }, [items, hydrated, orderPlaced, router]);
 
-    const qualifiesForFreeShipping = subtotal >= freeShippingThreshold;
-    const deliveryCost =
-        requiresDelivery && !qualifiesForFreeShipping ? deliveryCostBase : 0;
-    const total = subtotal + deliveryCost;
+    const freeShipping =
+        delivery !== "pickup" && isFreeShipping(delivery, subtotal, freeShippingThreshold);
+    // El envío que no es gratis se acuerda por WhatsApp: no se suma al total
+    const total = subtotal;
 
     function update(field: keyof typeof form, value: string) {
         setForm((prev) => ({ ...prev, [field]: value }));
@@ -117,6 +121,7 @@ export function CheckoutView() {
                     email: form.email.trim().toLowerCase(),
                     phone: form.phone.trim(),
                     requires_delivery: requiresDelivery,
+                    delivery_zone: requiresDelivery ? delivery : null,
                     delivery_address: form.delivery_address.trim(),
                     notes: form.notes.trim(),
                     website: form.website,
@@ -159,7 +164,7 @@ export function CheckoutView() {
                 subtotal: String(item.subtotal),
             }));
 
-            const message = buildOrderMessage(orderForMessage, messageItems as any);
+            const message = buildOrderMessage(orderForMessage, messageItems as any, data.shipping);
             const url = buildWhatsAppUrl(message);
 
             // Guardar el resumen para la pantalla de confirmación. Si WhatsApp no se
@@ -167,8 +172,7 @@ export function CheckoutView() {
             savePlacedOrder({
                 id_order: data.id_order,
                 total: Number(data.total),
-                delivery_cost: Number(data.delivery_cost),
-                requires_delivery: requiresDelivery,
+                shipping: data.shipping,
                 items: messageItems.map((item) => ({
                     product_name: item.product_name,
                     variant_scent: item.variant_scent,
@@ -268,21 +272,30 @@ export function CheckoutView() {
 
                         {/* Envío */}
                         <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6 space-y-4">
-                            <div className="flex items-center gap-3">
-                                <input
-                                    type="checkbox"
-                                    id="requiresDelivery"
-                                    checked={requiresDelivery}
-                                    onChange={(e) => setRequiresDelivery(e.target.checked)}
-                                    className="w-4 h-4 rounded border-gray-300 text-accent-pink focus:ring-accent-pink/20"
-                                />
-                                <label
-                                    htmlFor="requiresDelivery"
-                                    className="text-sm font-medium text-text-primary flex items-center gap-2 cursor-pointer"
-                                >
-                                    <Truck className="w-4 h-4" />
-                                    Quiero que me lo envíen
-                                </label>
+                            <h2 className="text-base font-semibold text-text-primary flex items-center gap-2">
+                                <Truck className="w-4 h-4 text-accent-pink" />
+                                Entrega
+                            </h2>
+                            <div className="space-y-2" role="radiogroup" aria-label="Entrega">
+                                {DELIVERY_OPTIONS.map((option) => (
+                                    <label
+                                        key={option.value}
+                                        className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm text-text-primary cursor-pointer transition-colors ${delivery === option.value
+                                            ? "border-accent-pink bg-accent-pink/5"
+                                            : "border-gray-200 hover:border-accent-pink/50"
+                                            }`}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="delivery"
+                                            value={option.value}
+                                            checked={delivery === option.value}
+                                            onChange={() => setDelivery(option.value)}
+                                            className="w-4 h-4 accent-pink-500"
+                                        />
+                                        {option.label}
+                                    </label>
+                                ))}
                             </div>
 
                             {requiresDelivery && (
@@ -293,27 +306,29 @@ export function CheckoutView() {
                                             required={requiresDelivery}
                                             value={form.delivery_address}
                                             onChange={(e) => update("delivery_address", e.target.value)}
-                                            placeholder="Av. Siempre Viva 742, CABA"
+                                            placeholder="Calle, número, piso y localidad"
                                             className="input"
                                         />
                                     </Field>
 
                                     <div
-                                        className={`text-xs p-3 rounded-xl ${qualifiesForFreeShipping
+                                        className={`text-xs p-3 rounded-xl ${freeShipping
                                             ? "bg-green-50 text-green-700 border border-green-100"
                                             : "bg-yellow-50 text-yellow-700 border border-yellow-100"
                                             }`}
                                     >
-                                        {qualifiesForFreeShipping ? (
+                                        {freeShipping ? (
+                                            <>🎉 Tenés <b>envío gratis</b> en CABA.</>
+                                        ) : delivery === "caba" ? (
                                             <>
-                                                🎉 Tu pedido califica para <b>envío gratis</b> (supera{" "}
-                                                {formatCurrency(freeShippingThreshold)})
+                                                🚚 El costo es el que marca la app de <b>Uber Envíos</b> y te
+                                                lo confirmamos por WhatsApp. Gratis a partir de{" "}
+                                                {formatCurrency(freeShippingThreshold)}.
                                             </>
                                         ) : (
                                             <>
-                                                🚚 Costo de envío: <b>{formatCurrency(deliveryCostBase)}</b>.
-                                                Envío gratis a partir de{" "}
-                                                {formatCurrency(freeShippingThreshold)}
+                                                🚚 El costo depende de la zona: lo <b>consultamos</b> y te lo
+                                                pasamos por WhatsApp.
                                             </>
                                         )}
                                     </div>
@@ -379,16 +394,18 @@ export function CheckoutView() {
                                     <div className="flex items-center justify-between text-sm">
                                         <span className="text-text-secondary">Envío</span>
                                         <span className="font-semibold text-text-primary">
-                                            {deliveryCost > 0
-                                                ? formatCurrency(deliveryCost)
-                                                : "Gratis"}
+                                            {freeShipping
+                                                ? "Gratis"
+                                                : delivery === "caba"
+                                                    ? "A confirmar"
+                                                    : "A consultar"}
                                         </span>
                                     </div>
                                 )}
 
                                 <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                                     <span className="text-base font-semibold text-text-primary">
-                                        Total
+                                        {requiresDelivery && !freeShipping ? "Total sin envío" : "Total"}
                                     </span>
                                     <span className="text-xl font-bold text-accent-pink">
                                         {formatCurrency(total)}

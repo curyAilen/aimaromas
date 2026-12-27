@@ -2,8 +2,8 @@
 export interface PlacedOrder {
     id_order: number;
     total: number;
-    delivery_cost: number;
-    requires_delivery: boolean;
+    /** null si retira */
+    shipping: string | null;
     items: {
         product_name: string;
         variant_scent: string | null;

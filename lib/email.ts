@@ -1,4 +1,5 @@
 import { getSettings } from "./settings";
+import { totalLabel } from "./shipping";
 import { getSiteUrl } from "./slug";
 
 /**
@@ -17,7 +18,8 @@ export interface OrderEmailData {
     delivery_address: string | null;
     notes: string | null;
     subtotal: number;
-    delivery_cost: number;
+    /** Texto del envío; null si retira */
+    shipping: string | null;
     total: number;
     items: { product_name: string; variant_scent: string | null; quantity: number; subtotal: number }[];
 }
@@ -32,6 +34,30 @@ function esc(value: string): string {
         .replace(/"/g, "&quot;");
 }
 
+/** Manda un mail a la casilla de avisos de la tienda. */
+async function sendToShop(
+    apiKey: string,
+    mail: { replyTo: string; subject: string; text: string; html?: string }
+): Promise<void> {
+    const { order_notification_email: to } = await getSettings(["order_notification_email"]);
+    const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+            from: process.env.EMAIL_FROM || "AIMA Aromas <onboarding@resend.dev>",
+            to: [to],
+            reply_to: mail.replyTo,
+            subject: mail.subject,
+            text: mail.text,
+            html: mail.html,
+        }),
+        signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+        console.error("Resend rechazó el aviso:", res.status, await res.text());
+    }
+}
+
 export async function sendNewOrderEmail(order: OrderEmailData): Promise<void> {
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
@@ -40,8 +66,6 @@ export async function sendNewOrderEmail(order: OrderEmailData): Promise<void> {
     }
 
     try {
-        const { order_notification_email: to } = await getSettings(["order_notification_email"]);
-        const from = process.env.EMAIL_FROM || "AIMA Aromas <onboarding@resend.dev>";
         const adminUrl = `${getSiteUrl()}/admin/pedidos/${order.id_order}`;
 
         const lines = order.items.map(
@@ -58,8 +82,8 @@ export async function sendNewOrderEmail(order: OrderEmailData): Promise<void> {
             "",
             ...lines,
             "",
-            order.delivery_cost > 0 ? `Envío: ${money(order.delivery_cost)}` : "Envío: sin costo",
-            `TOTAL: ${money(order.total)}`,
+            ...(order.shipping ? [`Envío: ${order.shipping}`] : []),
+            `${totalLabel(order.shipping).toUpperCase()}: ${money(order.total)}`,
             order.notes ? `\nNotas: ${order.notes}` : "",
             "",
             `Ver en el panel: ${adminUrl}`,
@@ -78,29 +102,53 @@ export async function sendNewOrderEmail(order: OrderEmailData): Promise<void> {
         )
         .join("")}
   </table>
-  <p style="text-align:right;margin:12px 0 0">${order.delivery_cost > 0 ? `Envío: ${money(order.delivery_cost)}<br>` : ""}<b style="font-size:18px">TOTAL: ${money(order.total)}</b></p>
+  <p style="text-align:right;margin:12px 0 0">${order.shipping ? `Envío: ${esc(order.shipping)}<br>` : ""}<b style="font-size:18px">${totalLabel(order.shipping).toUpperCase()}: ${money(order.total)}</b></p>
   ${order.notes ? `<p style="background:#faf5ff;padding:10px;border-radius:8px">📝 ${esc(order.notes)}</p>` : ""}
   <p style="margin-top:20px"><a href="${adminUrl}" style="background:#ec4899;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Ver pedido en el panel</a></p>
 </div>`;
 
-        const res = await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-            body: JSON.stringify({
-                from,
-                to: [to],
-                reply_to: order.client_email,
-                subject: `🛍️ Nuevo pedido #${order.id_order} — ${order.client_name} — ${money(order.total)}`,
-                text,
-                html,
-            }),
-            signal: AbortSignal.timeout(5000),
+        await sendToShop(apiKey, {
+            replyTo: order.client_email,
+            subject: `🛍️ Nuevo pedido #${order.id_order} — ${order.client_name} — ${money(order.total)}`,
+            text,
+            html,
         });
-
-        if (!res.ok) {
-            console.error("Resend rechazó el aviso de pedido:", res.status, await res.text());
-        }
     } catch (error) {
         console.error("No se pudo enviar el aviso de pedido:", error);
+    }
+}
+
+/** Aviso de un pedido de arrepentimiento. Si falla, igual queda en el panel. */
+export async function sendWithdrawalEmail(request: {
+    code: string;
+    id_order: number | null;
+    name: string;
+    email: string;
+    phone: string;
+    message: string;
+}): Promise<void> {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+        console.warn("Aviso de arrepentimiento no enviado: falta RESEND_API_KEY.");
+        return;
+    }
+    try {
+        await sendToShop(apiKey, {
+            replyTo: request.email,
+            subject: `Arrepentimiento ${request.code} — ${request.name}`,
+            text: [
+                `${request.name} pidió arrepentirse de una compra.`,
+                "",
+                `Código: ${request.code}`,
+                `Pedido: ${request.id_order ? `#${request.id_order}` : "no lo indicó"}`,
+                `Email: ${request.email}`,
+                ...(request.phone ? [`Teléfono: ${request.phone}`] : []),
+                ...(request.message ? ["", request.message] : []),
+                "",
+                `Ver en el panel: ${getSiteUrl()}/admin/arrepentimientos`,
+            ].join("\n"),
+        });
+    } catch (error) {
+        console.error("No se pudo enviar el aviso de arrepentimiento:", error);
     }
 }

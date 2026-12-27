@@ -62,6 +62,22 @@ async function run(): Promise<void> {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
     );
 
+    // Pedidos de arrepentimiento (botón de arrepentimiento de la tienda)
+    await pool.query(
+        `CREATE TABLE IF NOT EXISTS withdrawal_requests (
+            id_request INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            code VARCHAR(20) NOT NULL,
+            id_order INT NULL,
+            name VARCHAR(120) NOT NULL,
+            email VARCHAR(254) NOT NULL,
+            phone VARCHAR(40) NULL,
+            message VARCHAR(1000) NULL,
+            createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id_request),
+            UNIQUE KEY uq_withdrawal_code (code)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+    );
+
     // Configuración: solo agrega las claves que faltan, nunca pisa las existentes
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
         await pool.query(

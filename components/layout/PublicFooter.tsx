@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { ensureSchema } from "@/lib/schema";
 import { getSettings, PUBLIC_SETTING_KEYS } from "@/lib/settings";
@@ -16,11 +17,10 @@ export async function PublicFooter() {
         console.error("Error cargando los datos del pie:", error);
     }
 
-    const cost = Number(settings.delivery_cost);
     const freeFrom = Number(settings.free_shipping_threshold);
     const shipping = [
         settings.shipping_info,
-        `Costo: ${formatCurrency(cost)}. Gratis desde ${formatCurrency(freeFrom)}.`,
+        `Envío gratis en CABA desde ${formatCurrency(freeFrom)}.`,
     ]
         .filter(Boolean)
         .join("\n");
@@ -30,7 +30,7 @@ export async function PublicFooter() {
         { title: "Retiro", text: settings.pickup_info },
         { title: "Formas de pago", text: settings.payment_methods },
         { title: "Demora de los productos a pedido", text: settings.lead_time },
-        { title: "Cambios", text: settings.returns_info },
+        { title: "Cambios y devoluciones", text: settings.returns_info },
     ].filter((block) => block.text);
 
     const whatsappUrl = buildWhatsAppUrl(
@@ -60,7 +60,7 @@ export async function PublicFooter() {
                 {info.map((block) => (
                     <div key={block.title} className="space-y-2">
                         <h2 className="font-semibold text-text-primary">{block.title}</h2>
-                        <p className="text-text-secondary whitespace-pre-line break-words">
+                        <p className="text-text-secondary whitespace-pre-line break-words first-letter:uppercase">
                             {block.text}
                         </p>
                     </div>
@@ -69,6 +69,14 @@ export async function PublicFooter() {
                 <div className="space-y-2">
                     <h2 className="font-semibold text-text-primary">Contacto</h2>
                     <ul className="text-text-secondary">
+                        <li>
+                            <Link
+                                href="/arrepentimiento"
+                                className="inline-block py-1 underline underline-offset-4 hover:text-accent-pink transition-colors"
+                            >
+                                Botón de arrepentimiento
+                            </Link>
+                        </li>
                         <li>
                             <a
                                 href={whatsappUrl}

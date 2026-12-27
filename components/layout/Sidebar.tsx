@@ -10,6 +10,7 @@ import {
     Cake,
     Store,
     LogOut,
+    Undo2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -44,6 +45,7 @@ export function Sidebar() {
     const navItems = [
         { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
         { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingCart },
+        { href: "/admin/arrepentimientos", label: "Arrepentimientos", icon: Undo2 },
         { href: "/admin/catalogo", label: "Catálogo", icon: Package },
         { href: "/admin/clientes", label: "Clientes", icon: Users },
         { href: "/admin/revendedoras", label: "Revendedoras", icon: Store },

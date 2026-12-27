@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CheckCircle2, MessageCircle, ShoppingBag } from "lucide-react";
 import { formatCurrency } from "@/lib/whatsapp";
+import { totalLabel } from "@/lib/shipping";
 import { readPlacedOrder, type PlacedOrder } from "@/lib/placed-order";
 
 const noSubscribe = () => () => {};
@@ -48,7 +49,7 @@ export function OrderReceived() {
                 </h1>
                 <p className="text-sm text-text-secondary mt-2">
                     Es el pedido <b className="text-text-primary">#{order.id_order}</b>. Envianos el
-                    mensaje por WhatsApp para coordinar el pago y la entrega.
+                    mensaje por WhatsApp para coordinar todo.
                 </p>
             </div>
 
@@ -87,18 +88,16 @@ export function OrderReceived() {
                     ))}
                 </ul>
                 <div className="pt-3 border-t border-gray-100 space-y-2">
-                    {order.requires_delivery && (
-                        <div className="flex justify-between text-sm">
+                    {order.shipping && (
+                        <div className="flex justify-between gap-4 text-sm">
                             <span className="text-text-secondary">Envío</span>
-                            <span className="font-semibold text-text-primary">
-                                {order.delivery_cost > 0
-                                    ? formatCurrency(order.delivery_cost)
-                                    : "Gratis"}
+                            <span className="font-semibold text-text-primary text-right">
+                                {order.shipping}
                             </span>
                         </div>
                     )}
                     <div className="flex items-center justify-between">
-                        <span className="text-base font-semibold text-text-primary">Total</span>
+                        <span className="text-base font-semibold text-text-primary">{totalLabel(order.shipping)}</span>
                         <span className="text-xl font-bold text-accent-pink">
                             {formatCurrency(order.total)}
                         </span>

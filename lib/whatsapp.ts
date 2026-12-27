@@ -1,4 +1,5 @@
 import type { Order, OrderItem } from "./types";
+import { totalLabel } from "./shipping";
 import { DEFAULT_SETTINGS } from "./settings-defaults";
 
 // El número real se lee de Configuración (ver WhatsAppConfig). Mientras carga, se usa el valor por defecto.
@@ -19,7 +20,9 @@ export function formatCurrency(value: number | string): string {
 
 export function buildOrderMessage(
     order: Order,
-    items: OrderItem[]
+    items: OrderItem[],
+    /** Texto del envío en los pedidos de la tienda (ej. "a consultar") */
+    shipping?: string | null
 ): string {
     const lines: string[] = [];
 
@@ -47,10 +50,12 @@ export function buildOrderMessage(
     }
 
     lines.push("");
-    if (Number(order.delivery_cost) > 0) {
+    if (shipping) {
+        lines.push(`🚚 *Envío:* ${shipping}`);
+    } else if (Number(order.delivery_cost) > 0) {
         lines.push(`🚚 *Envío:* ${formatCurrency(order.delivery_cost)}`);
     }
-    lines.push(`💰 *TOTAL: ${formatCurrency(order.total)}*`);
+    lines.push(`💰 *${totalLabel(shipping).toUpperCase()}: ${formatCurrency(order.total)}*`);
 
     if (order.notes) {
         lines.push("");

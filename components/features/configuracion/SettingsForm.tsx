@@ -16,7 +16,7 @@ const SHOP_INFO_FIELDS: Record<
     payment_methods: { label: "Formas de pago", placeholder: "Ej: efectivo, transferencia..." },
     shipping_info: { label: "Zonas de envío", placeholder: "¿A dónde enviás y cómo?" },
     pickup_info: { label: "Retiro", placeholder: "¿Por qué zona y en qué horarios se puede retirar?" },
-    returns_info: { label: "Cambios", placeholder: "¿Qué pasa si algo llega roto o equivocado?" },
+    returns_info: { label: "Cambios y devoluciones", placeholder: "¿Qué pasa si algo llega roto o equivocado?" },
 };
 
 export function SettingsForm() {
@@ -121,7 +121,7 @@ export function SettingsForm() {
                                 className="input"
                             />
                             <p className="text-[10px] text-text-secondary mt-1">
-                                Los pedidos que superen este monto tienen envío gratis
+                                En la tienda, los envíos en CABA son gratis desde este monto
                             </p>
                         </Field>
 
@@ -134,7 +134,8 @@ export function SettingsForm() {
                                 className="input"
                             />
                             <p className="text-[10px] text-text-secondary mt-1">
-                                Se cobra si el pedido NO supera el monto de envío gratis
+                                Solo para los pedidos que cargás desde el panel. En la tienda el
+                                costo se confirma por WhatsApp
                             </p>
                         </Field>
                     </div>
@@ -219,7 +220,7 @@ export function SettingsForm() {
                                 <textarea
                                     rows={2}
                                     maxLength={SHOP_INFO_MAX_LENGTH}
-                                    value={settings[key] ?? ""}
+                                    value={settings[key] ?? DEFAULT_SETTINGS[key]}
                                     onChange={(e) => update(key, e.target.value)}
                                     placeholder={SHOP_INFO_FIELDS[key].placeholder}
                                     className="input resize-none"
@@ -229,7 +230,7 @@ export function SettingsForm() {
                         <Field label="Instagram">
                             <input
                                 type="text"
-                                value={settings.instagram ?? ""}
+                                value={settings.instagram ?? DEFAULT_SETTINGS.instagram}
                                 onChange={(e) => update("instagram", e.target.value)}
                                 placeholder="@usuario"
                                 className="input"

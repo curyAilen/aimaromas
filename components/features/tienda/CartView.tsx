@@ -10,7 +10,6 @@ import { useCart } from "@/lib/cart-context";
 export function CartView() {
     const { items, removeItem, updateQuantity, subtotal, totalItems } = useCart();
     const [freeShippingThreshold, setFreeShippingThreshold] = useState(Number(DEFAULT_SETTINGS.free_shipping_threshold));
-    const [deliveryCost, setDeliveryCost] = useState(Number(DEFAULT_SETTINGS.delivery_cost));
 
     useEffect(() => {
         async function loadSettings() {
@@ -21,7 +20,6 @@ export function CartView() {
                     Number(data.settings?.free_shipping_threshold) ||
                         Number(DEFAULT_SETTINGS.free_shipping_threshold)
                 );
-                setDeliveryCost(Number(data.settings?.delivery_cost) || Number(DEFAULT_SETTINGS.delivery_cost));
             } catch (error) {
                 console.error(error);
             }
@@ -168,14 +166,14 @@ export function CartView() {
                         <div className="pt-3 border-t border-gray-100 space-y-3">
                             {qualifiesForFreeShipping ? (
                                 <div className="bg-green-50 border border-green-100 rounded-xl p-3 text-xs text-green-700">
-                                    🎉 ¡Tenés <b>envío gratis</b>!
+                                    🎉 ¡Tenés <b>envío gratis en CABA</b>!
                                 </div>
                             ) : (
                                 <div className="bg-yellow-50 border border-yellow-100 rounded-xl p-3 text-xs text-yellow-700 flex items-start gap-2">
                                     <Truck className="w-4 h-4 flex-shrink-0 mt-0.5" />
                                     <span>
                                         Te faltan <b>{formatCurrency(missingForFreeShipping)}</b>{" "}
-                                        para tener envío gratis
+                                        para tener envío gratis en CABA
                                     </span>
                                 </div>
                             )}
