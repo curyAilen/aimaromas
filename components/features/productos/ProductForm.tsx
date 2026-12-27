@@ -24,6 +24,7 @@ export function ProductForm({ productId }: ProductFormProps) {
         price: "",
         description: "",
         active: true,
+        featured: false,
         stock: "0",
         stock_status: "in_stock" as StockStatus,
     });
@@ -64,6 +65,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                     price: product.price || "",
                     description: product.description || "",
                     active: product.active === 1,
+                    featured: Number(product.featured) === 1,
                     stock: String(product.stock ?? 0),
                     stock_status: product.stock_status || "in_stock",
                 });
@@ -180,6 +182,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                     price: Number(form.price) || 0,
                     description: form.description,
                     active: form.active,
+                    featured: form.featured,
                     stock: Number(form.stock) || 0,
                     stock_status: form.stock_status,
                 }),
@@ -327,6 +330,21 @@ export function ProductForm({ productId }: ProductFormProps) {
                         />
                         <label htmlFor="active" className="text-sm text-text-primary">
                             Producto activo (visible en la tienda)
+                        </label>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        <input
+                            type="checkbox"
+                            id="featured"
+                            checked={form.featured}
+                            onChange={(e) =>
+                                setForm((p) => ({ ...p, featured: e.target.checked }))
+                            }
+                            className="w-4 h-4 rounded border-gray-300 text-accent-pink focus:ring-accent-pink/20"
+                        />
+                        <label htmlFor="featured" className="text-sm text-text-primary">
+                            Destacado (aparece arriba de todo en la portada, hasta 6)
                         </label>
                     </div>
 

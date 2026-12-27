@@ -215,7 +215,7 @@ function SkeletonGrid({ count }: { count: number }) {
     );
 }
 
-function ProductCard({ product, priority }: { product: CatalogProduct; priority: boolean }) {
+export function ProductCard({ product, priority }: { product: CatalogProduct; priority: boolean }) {
     const router = useRouter();
     const { addItem } = useCart();
     const [added, setAdded] = useState(false);

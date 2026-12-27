@@ -36,6 +36,13 @@ async function run(): Promise<void> {
         );
     }
 
+    // Productos destacados en la portada
+    if (!(await hasColumn("products", "featured"))) {
+        await pool.query(
+            "ALTER TABLE products ADD COLUMN featured TINYINT(1) NOT NULL DEFAULT 0"
+        );
+    }
+
     // Cuántas unidades de cada renglón salieron de stock (para devolverlas si se cancela)
     if (!(await hasColumn("order_items", "stock_deducted"))) {
         await pool.query(
@@ -52,6 +59,22 @@ async function run(): Promise<void> {
             createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
             KEY idx_bucket_ip (bucket, ip, createdAt)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+    );
+
+    // Pedidos de arrepentimiento (botón de arrepentimiento de la tienda)
+    await pool.query(
+        `CREATE TABLE IF NOT EXISTS withdrawal_requests (
+            id_request INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            code VARCHAR(20) NOT NULL,
+            id_order INT NULL,
+            name VARCHAR(120) NOT NULL,
+            email VARCHAR(254) NOT NULL,
+            phone VARCHAR(40) NULL,
+            message VARCHAR(1000) NULL,
+            createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id_request),
+            UNIQUE KEY uq_withdrawal_code (code)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
     );
 

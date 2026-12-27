@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, ShoppingCart, DollarSign, AlertCircle, X } from "lucide-react";
+import { Bell, ShoppingCart, DollarSign, AlertCircle, Undo2, X } from "lucide-react";
 import { formatCurrency } from "@/lib/whatsapp";
 
 interface Notification {
@@ -13,7 +13,15 @@ interface Notification {
     paid_at?: string;
 }
 
+interface Withdrawal {
+    id_request: number;
+    code: string;
+    name: string;
+    id_order: number | null;
+}
+
 interface NotificationsData {
+    withdrawals: Withdrawal[];
     newOrders: Notification[];
     paidOrders: Notification[];
     unpaidDelivered: { count: number; total: string };
@@ -21,6 +29,7 @@ interface NotificationsData {
 }
 
 const EMPTY_DATA: NotificationsData = {
+    withdrawals: [],
     newOrders: [],
     paidOrders: [],
     unpaidDelivered: { count: 0, total: "0" },
@@ -41,6 +50,7 @@ export function NotificationPanel() {
                 const json = await res.json();
 
                 setData({
+                    withdrawals: Array.isArray(json?.withdrawals) ? json.withdrawals : [],
                     newOrders: Array.isArray(json?.newOrders) ? json.newOrders : [],
                     paidOrders: Array.isArray(json?.paidOrders) ? json.paidOrders : [],
                     unpaidDelivered: json?.unpaidDelivered || { count: 0, total: "0" },
@@ -127,6 +137,25 @@ export function NotificationPanel() {
                                     </Link>
                                 )}
 
+                                {data.withdrawals.map((w) => (
+                                    <Link
+                                        key={w.id_request}
+                                        href="/admin/arrepentimientos"
+                                        className="flex items-start gap-3 p-4 bg-yellow-50 border-b border-yellow-100 hover:bg-yellow-100 transition-colors"
+                                    >
+                                        <Undo2 className="w-5 h-5 text-yellow-700 flex-shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="text-sm font-medium text-yellow-800">
+                                                Arrepentimiento de {w.name}
+                                            </p>
+                                            <p className="text-xs text-yellow-700 mt-0.5">
+                                                {w.id_order ? `Pedido #${w.id_order} · ` : ""}
+                                                {w.code}
+                                            </p>
+                                        </div>
+                                    </Link>
+                                ))}
+
                                 {data.newOrders.length > 0 && (
                                     <div className="border-b border-gray-100">
                                         <p className="px-4 py-2 text-[10px] font-semibold text-text-secondary uppercase tracking-wide bg-gray-50">
@@ -181,7 +210,8 @@ export function NotificationPanel() {
                                     </div>
                                 )}
 
-                                {data.newOrders.length === 0 &&
+                                {data.withdrawals.length === 0 &&
+                                    data.newOrders.length === 0 &&
                                     data.paidOrders.length === 0 &&
                                     Number(data.unpaidDelivered.count) === 0 && (
                                         <div className="p-8 text-center">

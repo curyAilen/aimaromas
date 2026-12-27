@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/settings";
 import { deductStockForOrder } from "@/lib/stock";
 import { sendNewOrderEmail } from "@/lib/email";
 import { countRecent, getClientIp, recordEvent } from "@/lib/rate-limit";
+import { isFreeShipping, shippingLabel, type DeliveryZone } from "@/lib/shipping";
 import { verifyTurnstile } from "@/lib/turnstile";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
 
@@ -93,6 +94,7 @@ export async function POST(req: NextRequest) {
     const email = String(body?.email ?? "").trim().toLowerCase();
     const phone = String(body?.phone ?? "").trim();
     const requiresDelivery = Boolean(body?.requires_delivery);
+    const deliveryZone: DeliveryZone = body?.delivery_zone === "caba" ? "caba" : "other";
     const deliveryAddress = String(body?.delivery_address ?? "").trim();
     const notes = String(body?.notes ?? "").trim();
 
@@ -188,11 +190,15 @@ export async function POST(req: NextRequest) {
         // ------------------------------------------------------------
         // 2. Envío según la configuración
         // ------------------------------------------------------------
-        const settings = await getSettings(["free_shipping_threshold", "delivery_cost"], conn);
-        const freeShippingThreshold = Number(settings.free_shipping_threshold);
-        const deliveryCostBase = Number(settings.delivery_cost);
-        const deliveryCost =
-            requiresDelivery && subtotal < freeShippingThreshold ? deliveryCostBase : 0;
+        const settings = await getSettings(["free_shipping_threshold"], conn);
+        const freeShipping = isFreeShipping(
+            deliveryZone,
+            subtotal,
+            Number(settings.free_shipping_threshold)
+        );
+        const shipping = requiresDelivery ? shippingLabel(deliveryZone, freeShipping) : null;
+        // Si no es gratis, el costo se acuerda por WhatsApp: el pedido se guarda sin envío
+        const deliveryCost = 0;
         const total = subtotal + deliveryCost;
 
         // Tag del pedido (aromas / relax / mixed), igual que en el panel
@@ -231,6 +237,7 @@ export async function POST(req: NextRequest) {
 
         let idClient: number;
         const extraNotes: string[] = [];
+        if (shipping) extraNotes.push(`Envío: ${shipping}`);
 
         if (clientRows.length > 0) {
             idClient = clientRows[0].id_client;
@@ -307,7 +314,7 @@ export async function POST(req: NextRequest) {
             delivery_address: requiresDelivery ? deliveryAddress : null,
             notes: finalNotes,
             subtotal,
-            delivery_cost: deliveryCost,
+            shipping,
             total,
             items: priced.map((i) => ({
                 product_name: i.product_name,
@@ -326,6 +333,7 @@ export async function POST(req: NextRequest) {
                 is_new_client: clientRows.length === 0,
                 subtotal,
                 delivery_cost: deliveryCost,
+                shipping,
                 total,
                 items: priced.map(({ tag: _tag, ...rest }) => rest),
             },

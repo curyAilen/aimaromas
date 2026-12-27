@@ -5,6 +5,7 @@ import { ensureSchema } from "./schema";
 /** La tienda carga 6 productos al entrar y 3 más cada vez que se llega al final. */
 export const CATALOG_FIRST_PAGE = 6;
 export const CATALOG_NEXT_PAGE = 3;
+export const FEATURED_LIMIT = 6;
 
 export interface CatalogProduct {
     id_product: number;
@@ -101,6 +102,32 @@ export async function listPublicProducts(opts: {
     );
 
     return { products: rows.map(toCatalogProduct), total: Number(count[0]?.n ?? 0) };
+}
+
+/**
+ * Destacados de la portada: los marcados en el panel. Mientras no haya ninguno
+ * marcado, se muestran las velas y los combos.
+ */
+export async function listFeaturedProducts(): Promise<CatalogProduct[]> {
+    await ensureSchema();
+    const select = (condition: string, order: string) =>
+        pool.query<RowDataPacket[]>(
+            `SELECT ${PRODUCT_COLUMNS}
+             FROM products p
+             INNER JOIN categories c ON c.id_category = p.id_category
+             WHERE p.active = 1 AND p.stock_status != 'discontinued' AND ${condition}
+             ORDER BY ${order}
+             LIMIT ${FEATURED_LIMIT}`
+        );
+
+    const [marked] = await select("p.featured = 1", "p.updatedAt DESC, p.id_product DESC");
+    if (marked.length > 0) return marked.map(toCatalogProduct);
+
+    const [fallback] = await select(
+        "(c.name LIKE 'Vela%' OR p.name LIKE 'Combo%')",
+        "(c.name LIKE 'Vela%') DESC, p.id_product ASC"
+    );
+    return fallback.map(toCatalogProduct);
 }
 
 export interface ProductVariantPublic {

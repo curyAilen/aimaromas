@@ -1,6 +1,6 @@
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
 import { pool } from "./db";
-import { DEFAULT_SETTINGS, type SettingKey } from "./settings-defaults";
+import { DEFAULT_SETTINGS, SHOP_INFO_KEYS, type SettingKey } from "./settings-defaults";
 
 export { DEFAULT_SETTINGS };
 export type { SettingKey };
@@ -8,13 +8,21 @@ export type { SettingKey };
 /** Claves que puede ver cualquier visitante de la tienda (nunca el email). */
 export const PUBLIC_SETTING_KEYS: SettingKey[] = [
     "free_shipping_threshold",
-    "delivery_cost",
     "whatsapp_number",
+    "lead_time",
+    "payment_methods",
+    "shipping_info",
+    "pickup_info",
+    "returns_info",
+    "instagram",
 ];
+
+/** Textos que se pueden dejar vacíos a propósito para que no aparezcan en la tienda. */
+const OPTIONAL_KEYS: readonly SettingKey[] = [...SHOP_INFO_KEYS, "instagram"];
 
 /**
  * Lee la configuración. Si una clave no existe (o está vacía) usa el valor por
- * defecto, así la tienda nunca queda sin número de WhatsApp ni costo de envío.
+ * defecto, así la tienda nunca queda sin número de WhatsApp ni monto de envío gratis.
  */
 export async function getSettings(
     keys: SettingKey[] = Object.keys(DEFAULT_SETTINGS) as SettingKey[],
@@ -28,7 +36,7 @@ export async function getSettings(
     for (const row of rows) {
         const key = row.setting_key as SettingKey;
         const value = String(row.setting_value ?? "").trim();
-        if (key in result && value !== "") result[key] = value;
+        if (key in result && (value !== "" || OPTIONAL_KEYS.includes(key))) result[key] = value;
     }
     return result;
 }

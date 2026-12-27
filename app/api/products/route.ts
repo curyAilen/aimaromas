@@ -121,8 +121,8 @@ export async function POST(req: NextRequest) {
         const stock = Math.max(0, Math.floor(Number(body.stock) || 0));
         const [result] = await pool.query<ResultSetHeader>(
             `INSERT INTO products 
-       (id_category, name, size_name, size_cm, price, description, active, stock, stock_status, tag, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+       (id_category, name, size_name, size_cm, price, description, active, stock, stock_status, featured, tag, createdAt, updatedAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
             [
                 id_category,
                 cleanName,
@@ -133,6 +133,7 @@ export async function POST(req: NextRequest) {
                 active === false ? 0 : 1,
                 stock,
                 stock_status === "discontinued" ? "discontinued" : "in_stock",
+                body.featured === true ? 1 : 0,
                 tag || "aromas",
             ]
         );

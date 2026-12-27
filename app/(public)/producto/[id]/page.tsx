@@ -68,7 +68,10 @@ export default async function ProductoPage({ params }: Props) {
     const canonical = productPath(detail.product.id_product, detail.product.name);
     if (`/producto/${id}` !== canonical) permanentRedirect(canonical);
 
-    const { whatsapp_number: whatsappNumber } = await getSettings(["whatsapp_number"]);
+    const { whatsapp_number: whatsappNumber, lead_time: leadTime } = await getSettings([
+        "whatsapp_number",
+        "lead_time",
+    ]);
 
     const siteUrl = getSiteUrl();
     const { product, images } = detail;
@@ -106,6 +109,7 @@ export default async function ProductoPage({ params }: Props) {
                 images={detail.images}
                 variants={detail.variants}
                 whatsappNumber={whatsappNumber}
+                leadTime={leadTime}
             />
         </>
     );

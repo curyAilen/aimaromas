@@ -1,8 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Save, Truck, Cake, Loader2, MessageCircle, Mail } from "lucide-react";
-import { DEFAULT_SETTINGS } from "@/lib/settings-defaults";
+import { Save, Truck, Cake, Loader2, MessageCircle, Mail, Info } from "lucide-react";
+import {
+    DEFAULT_SETTINGS,
+    SHOP_INFO_KEYS,
+    SHOP_INFO_MAX_LENGTH,
+} from "@/lib/settings-defaults";
+
+const SHOP_INFO_FIELDS: Record<
+    (typeof SHOP_INFO_KEYS)[number],
+    { label: string; placeholder: string }
+> = {
+    lead_time: { label: "Demora de los productos a pedido", placeholder: "Ej: entre X y X días hábiles" },
+    payment_methods: { label: "Formas de pago", placeholder: "Ej: efectivo, transferencia..." },
+    shipping_info: { label: "Zonas de envío", placeholder: "¿A dónde enviás y cómo?" },
+    pickup_info: { label: "Retiro", placeholder: "¿Por qué zona y en qué horarios se puede retirar?" },
+    returns_info: { label: "Cambios y devoluciones", placeholder: "¿Qué pasa si algo llega roto o equivocado?" },
+};
 
 export function SettingsForm() {
     const [settings, setSettings] = useState<Record<string, string>>({});
@@ -106,7 +121,7 @@ export function SettingsForm() {
                                 className="input"
                             />
                             <p className="text-[10px] text-text-secondary mt-1">
-                                Los pedidos que superen este monto tienen envío gratis
+                                En la tienda, los envíos en CABA son gratis desde este monto
                             </p>
                         </Field>
 
@@ -119,7 +134,8 @@ export function SettingsForm() {
                                 className="input"
                             />
                             <p className="text-[10px] text-text-secondary mt-1">
-                                Se cobra si el pedido NO supera el monto de envío gratis
+                                Solo para los pedidos que cargás desde el panel. En la tienda el
+                                costo se confirma por WhatsApp
                             </p>
                         </Field>
                     </div>
@@ -178,6 +194,47 @@ export function SettingsForm() {
                                 Cada pedido que llega desde la tienda se avisa a este mail. Podés
                                 cambiarlo cuando tengas el mail de la marca.
                             </p>
+                        </Field>
+                    </div>
+                </section>
+
+                {/* Información de compra */}
+                <section className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6 space-y-4">
+                    <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
+                            <Info className="w-5 h-5 text-accent-pink" />
+                        </div>
+                        <div>
+                            <h2 className="text-base font-semibold text-text-primary">
+                                Información de compra
+                            </h2>
+                            <p className="text-xs text-text-secondary">
+                                Se muestra al pie de la tienda. Lo que dejes vacío no aparece.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {SHOP_INFO_KEYS.map((key) => (
+                            <Field key={key} label={SHOP_INFO_FIELDS[key].label}>
+                                <textarea
+                                    rows={2}
+                                    maxLength={SHOP_INFO_MAX_LENGTH}
+                                    value={settings[key] ?? DEFAULT_SETTINGS[key]}
+                                    onChange={(e) => update(key, e.target.value)}
+                                    placeholder={SHOP_INFO_FIELDS[key].placeholder}
+                                    className="input resize-none"
+                                />
+                            </Field>
+                        ))}
+                        <Field label="Instagram">
+                            <input
+                                type="text"
+                                value={settings.instagram ?? DEFAULT_SETTINGS.instagram}
+                                onChange={(e) => update("instagram", e.target.value)}
+                                placeholder="@usuario"
+                                className="input"
+                            />
                         </Field>
                     </div>
                 </section>

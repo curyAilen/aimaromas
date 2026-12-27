@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const siteUrl = getSiteUrl();
     const entries: MetadataRoute.Sitemap = [
         { url: siteUrl, changeFrequency: "weekly", priority: 1 },
+        { url: `${siteUrl}/arrepentimiento`, changeFrequency: "yearly", priority: 0.2 },
     ];
 
     try {
