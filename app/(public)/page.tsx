@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Sparkles } from "lucide-react";
-import { Catalog } from "@/components/features/tienda/Catalog";
+import { Catalog, ProductCard } from "@/components/features/tienda/Catalog";
 import {
     CATALOG_FIRST_PAGE,
     listCategories,
+    listFeaturedProducts,
     listPublicProducts,
     type CatalogCategory,
     type CatalogProduct,
@@ -57,6 +58,12 @@ export default async function HomePage() {
         failed = true;
     }
 
+    // Si fallan los destacados, la portada sigue funcionando sin ellos
+    const featured = await listFeaturedProducts().catch((error) => {
+        console.error("Error cargando los destacados:", error);
+        return [] as CatalogProduct[];
+    });
+
     const siteUrl = getSiteUrl();
     const jsonLd = {
         "@context": "https://schema.org",
@@ -94,6 +101,24 @@ export default async function HomePage() {
                     Sin registro, sin vueltas.
                 </p>
             </div>
+
+            {featured.length > 0 && (
+                <section aria-labelledby="destacados" className="space-y-4">
+                    <h2 id="destacados" className="text-xl font-bold text-text-primary">
+                        Destacados
+                    </h2>
+                    <div className="flex gap-4 overflow-x-auto snap-x -mx-4 px-4 pt-1 pb-4">
+                        {featured.map((product, index) => (
+                            <div
+                                key={product.id_product}
+                                className="snap-start scroll-ml-4 flex-none w-40 lg:w-auto lg:flex-1 lg:min-w-0 lg:max-w-[220px] flex *:w-full"
+                            >
+                                <ProductCard product={product} priority={index < 3} />
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
 
             <Catalog
                 initialProducts={products}

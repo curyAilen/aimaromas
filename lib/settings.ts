@@ -10,6 +10,12 @@ export const PUBLIC_SETTING_KEYS: SettingKey[] = [
     "free_shipping_threshold",
     "delivery_cost",
     "whatsapp_number",
+    "lead_time",
+    "payment_methods",
+    "shipping_info",
+    "pickup_info",
+    "returns_info",
+    "instagram",
 ];
 
 /**

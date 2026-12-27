@@ -17,6 +17,7 @@ import { formatCurrency, buildOrderMessage, buildWhatsAppUrl } from "@/lib/whats
 import { DEFAULT_SETTINGS } from "@/lib/settings-defaults";
 import { Turnstile, turnstileConfigured } from "@/components/ui/Turnstile";
 import { useCart } from "@/lib/cart-context";
+import { savePlacedOrder } from "@/lib/placed-order";
 
 export function CheckoutView() {
     const router = useRouter();
@@ -161,13 +162,28 @@ export function CheckoutView() {
             const message = buildOrderMessage(orderForMessage, messageItems as any);
             const url = buildWhatsAppUrl(message);
 
-            // Abrir WhatsApp
+            // Guardar el resumen para la pantalla de confirmación. Si WhatsApp no se
+            // abre solo (algunos celulares lo bloquean), se envía desde ahí.
+            savePlacedOrder({
+                id_order: data.id_order,
+                total: Number(data.total),
+                delivery_cost: Number(data.delivery_cost),
+                requires_delivery: requiresDelivery,
+                items: messageItems.map((item) => ({
+                    product_name: item.product_name,
+                    variant_scent: item.variant_scent,
+                    quantity: item.quantity,
+                    subtotal: Number(item.subtotal),
+                })),
+                whatsapp_url: url,
+            });
+
             window.open(url, "_blank");
 
-            // Limpiar carrito y redirigir
+            // Limpiar carrito y mostrar la confirmación
             setOrderPlaced(true);
             clearCart();
-            router.push("/");
+            router.replace("/pedido-recibido");
         } catch (err) {
             console.error(err);
             setError("Error de conexión. Intentá de nuevo.");

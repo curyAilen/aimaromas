@@ -18,9 +18,10 @@ interface ProductDetailProps {
     images: ProductImage[];
     variants: ProductVariantPublic[];
     whatsappNumber: string;
+    leadTime: string;
 }
 
-export function ProductDetail({ product, images, variants, whatsappNumber }: ProductDetailProps) {
+export function ProductDetail({ product, images, variants, whatsappNumber, leadTime }: ProductDetailProps) {
     const { addItem } = useCart();
 
     const [selectedImage, setSelectedImage] = useState(0);
@@ -163,7 +164,13 @@ export function ProductDetail({ product, images, variants, whatsappNumber }: Pro
                                             Este producto es <b>a pedido</b>.
                                         </>
                                     )}{" "}
-                                    Consultá las demoras por privado al WhatsApp.
+                                    {leadTime ? (
+                                        <>
+                                            Demora: <b>{leadTime}</b>
+                                        </>
+                                    ) : (
+                                        "Consultá las demoras por privado al WhatsApp."
+                                    )}
                                 </span>
                             </div>
                             <a

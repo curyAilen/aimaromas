@@ -80,7 +80,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
         await pool.query(
             `UPDATE products
        SET id_category = ?, name = ?, size_name = ?, size_cm = ?, 
-           price = ?, description = ?, active = ?, stock = ?, stock_status = ?, updatedAt = NOW()
+           price = ?, description = ?, active = ?, stock = ?, stock_status = ?,
+           featured = COALESCE(?, featured), updatedAt = NOW()
        WHERE id_product = ?`,
             [
                 id_category,
@@ -92,6 +93,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
                 active === false ? 0 : 1,
                 stock,
                 stock_status === "discontinued" ? "discontinued" : "in_stock",
+                // Si no viene en el pedido, queda como estaba
+                typeof body.featured === "boolean" ? Number(body.featured) : null,
                 id,
             ]
         );

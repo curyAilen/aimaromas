@@ -81,6 +81,8 @@ export interface Product {
     stock_status: StockStatus;
     /** Unidades para entrega inmediata (si tiene fragancias, el stock está en cada una) */
     stock?: number;
+    /** 1 si aparece en "Destacados" en la portada */
+    featured?: number;
     createdAt: string;
     updatedAt: string;
     category_name?: string;

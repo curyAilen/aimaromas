@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { ensureSchema } from "@/lib/schema";
+import { SHOP_INFO_KEYS, SHOP_INFO_MAX_LENGTH } from "@/lib/settings-defaults";
+import { cleanParagraphs } from "@/lib/text";
 import type { RowDataPacket } from "mysql2";
 
 export async function GET() {
@@ -87,6 +89,34 @@ export async function PUT(req: NextRequest) {
                     );
                 }
             }
+        }
+
+        for (const key of SHOP_INFO_KEYS) {
+            if (key in incoming) {
+                const text = cleanParagraphs(incoming[key]);
+                if (text.length > SHOP_INFO_MAX_LENGTH) {
+                    return NextResponse.json(
+                        { error: `Los textos de la tienda pueden tener hasta ${SHOP_INFO_MAX_LENGTH} caracteres` },
+                        { status: 400 }
+                    );
+                }
+                incoming[key] = text;
+            }
+        }
+        if ("instagram" in incoming) {
+            // Acepta "@usuario", "usuario" o el link completo; se guarda solo el usuario
+            const handle = String(incoming.instagram ?? "")
+                .trim()
+                .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "")
+                .replace(/^@/, "")
+                .replace(/[/?#].*$/, "");
+            if (handle && !/^[A-Za-z0-9._]{1,30}$/.test(handle)) {
+                return NextResponse.json(
+                    { error: "El usuario de Instagram no es válido" },
+                    { status: 400 }
+                );
+            }
+            incoming.instagram = handle;
         }
 
         for (const [key, value] of Object.entries(settings)) {

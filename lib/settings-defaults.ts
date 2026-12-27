@@ -9,6 +9,23 @@ export const DEFAULT_SETTINGS = {
     delivery_cost: "5000",
     whatsapp_number: "5491173735090",
     order_notification_email: "cury.ailena@gmail.com",
+    // Información de compra: vacía = no se muestra en la tienda
+    lead_time: "",
+    payment_methods: "",
+    shipping_info: "",
+    pickup_info: "",
+    returns_info: "",
+    instagram: "",
 } as const;
 
 export type SettingKey = keyof typeof DEFAULT_SETTINGS;
+
+/** Textos opcionales de la tienda y largo máximo de cada uno. */
+export const SHOP_INFO_KEYS = [
+    "lead_time",
+    "payment_methods",
+    "shipping_info",
+    "pickup_info",
+    "returns_info",
+] as const satisfies readonly SettingKey[];
+export const SHOP_INFO_MAX_LENGTH = 240;

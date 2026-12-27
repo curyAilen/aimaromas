@@ -36,6 +36,13 @@ async function run(): Promise<void> {
         );
     }
 
+    // Productos destacados en la portada
+    if (!(await hasColumn("products", "featured"))) {
+        await pool.query(
+            "ALTER TABLE products ADD COLUMN featured TINYINT(1) NOT NULL DEFAULT 0"
+        );
+    }
+
     // Cuántas unidades de cada renglón salieron de stock (para devolverlas si se cancela)
     if (!(await hasColumn("order_items", "stock_deducted"))) {
         await pool.query(
