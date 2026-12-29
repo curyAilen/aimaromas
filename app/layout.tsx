@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { getSiteUrl } from "@/lib/slug";
@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   description:
     "Velas de soja, wax melts y jabones artesanales hechos a mano en Argentina. Armá tu pedido y enviálo por WhatsApp.",
   applicationName: "AIMA Aromas",
+  appleWebApp: { capable: true, title: "AIMA", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+  icons: { apple: "/icons/apple-touch-icon.png" },
   openGraph: {
     type: "website",
     siteName: "AIMA Aromas",
@@ -25,6 +28,11 @@ export const metadata: Metadata = {
     images: [{ url: "/logo.png", width: 963, height: 962, alt: "AIMA Aromas" }],
   },
   twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1A1A1A",
+  viewportFit: "cover", // para respetar los bordes de los celulares sin botones
 };
 
 export default function RootLayout({

@@ -20,6 +20,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* La tienda en el celular se comporta como una app */
+.tienda a,
+.tienda button,
+.tienda label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (max-width: 767px) {
+  /* Con letra más chica que 16px, el iPhone agranda la pantalla al tocar un campo */
+  .tienda input,
+  .tienda textarea,
+  .tienda select {
+    font-size: 16px;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

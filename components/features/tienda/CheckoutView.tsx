@@ -237,6 +237,7 @@ export function CheckoutView() {
                                         required
                                         value={form.name}
                                         onChange={(e) => update("name", e.target.value)}
+                                        autoComplete="name"
                                         placeholder="Juan Pérez"
                                         className="input"
                                     />
@@ -248,6 +249,7 @@ export function CheckoutView() {
                                         required
                                         value={form.phone}
                                         onChange={(e) => update("phone", e.target.value)}
+                                        autoComplete="tel"
                                         placeholder="1173735090"
                                         className="input"
                                     />
@@ -259,6 +261,7 @@ export function CheckoutView() {
                                         required
                                         value={form.email}
                                         onChange={(e) => update("email", e.target.value)}
+                                        autoComplete="email"
                                         placeholder="juan@email.com"
                                         className="input"
                                     />
@@ -306,6 +309,7 @@ export function CheckoutView() {
                                             required={requiresDelivery}
                                             value={form.delivery_address}
                                             onChange={(e) => update("delivery_address", e.target.value)}
+                                            autoComplete="street-address"
                                             placeholder="Calle, número, piso y localidad"
                                             className="input"
                                         />

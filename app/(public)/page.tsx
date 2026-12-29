@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { Catalog, ProductCard } from "@/components/features/tienda/Catalog";
+import { InstallApp } from "@/components/features/tienda/InstallApp";
 import {
     CATALOG_FIRST_PAGE,
     listCategories,
@@ -77,23 +79,18 @@ export default async function HomePage() {
     };
 
     return (
-        <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-                }}
-            />
+        <div className="max-w-6xl mx-auto px-4 py-4 md:py-8 space-y-6 md:space-y-8">
+            <InstallApp dismissible />
 
             {/* Hero */}
-            <div className="bg-gradient-soft rounded-3xl p-8 md:p-12 text-center">
+            <div className="bg-gradient-soft rounded-3xl p-6 md:p-12 text-center">
                 <div className="flex items-center justify-center gap-2 mb-3">
                     <Sparkles className="w-5 h-5 text-accent-pink" />
                     <span className="text-xs font-medium text-accent-pink uppercase tracking-wide">
                         Hecho a mano con amor
                     </span>
                 </div>
-                <h1 className="text-3xl md:text-4xl font-bold text-text-primary mb-3">
+                <h1 className="text-2xl md:text-4xl font-bold text-text-primary mb-3">
                     Velas y Jabones Artesanales
                 </h1>
                 <p className="text-sm md:text-base text-text-secondary max-w-xl mx-auto">
@@ -101,6 +98,21 @@ export default async function HomePage() {
                     Sin registro, sin vueltas.
                 </p>
             </div>
+
+            {/* En el celular, las categorías llevan a la lista completa */}
+            {categories.length > 0 && (
+                <nav aria-label="Categorías" className="md:hidden grid grid-cols-2 gap-2">
+                    {categories.map((cat) => (
+                        <Link
+                            key={cat.id_category}
+                            href={`/productos?categoria=${cat.id_category}`}
+                            className="min-h-14 px-4 py-3 rounded-2xl bg-white border border-gray-100 flex items-center text-sm font-semibold text-text-primary leading-tight active:scale-95 transition-transform"
+                        >
+                            {cat.name}
+                        </Link>
+                    ))}
+                </nav>
+            )}
 
             {featured.length > 0 && (
                 <section aria-labelledby="destacados" className="space-y-4">
@@ -120,11 +132,28 @@ export default async function HomePage() {
                 </section>
             )}
 
-            <Catalog
-                initialProducts={products}
-                initialTotal={total}
-                categories={categories}
-                initialFailed={failed}
+            <Link
+                href="/productos"
+                className="md:hidden block w-full bg-gradient-main text-white rounded-full px-6 py-4 text-base font-semibold text-center active:scale-95 transition-transform"
+            >
+                Ver todos los productos
+            </Link>
+
+            <div className="hidden md:block">
+                <Catalog
+                    initialProducts={products}
+                    initialTotal={total}
+                    categories={categories}
+                    initialFailed={failed}
+                    eagerImages={false}
+                />
+            </div>
+
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+                }}
             />
         </div>
     );

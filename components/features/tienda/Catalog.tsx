@@ -19,6 +19,12 @@ interface CatalogProps {
     categories: CatalogCategory[];
     /** true si el servidor no pudo leer la base: el navegador reintenta al cargar */
     initialFailed?: boolean;
+    /** Categoría ya elegida al entrar */
+    initialCategory?: number | null;
+    /** En el celular, el buscador y las categorías quedan fijos arriba */
+    stickySearch?: boolean;
+    /** false cuando la lista queda más abajo de la primera pantalla */
+    eagerImages?: boolean;
 }
 
 interface PageResponse {
@@ -32,12 +38,15 @@ export function Catalog({
     initialTotal,
     categories: initialCategories,
     initialFailed = false,
+    initialCategory = null,
+    stickySearch = false,
+    eagerImages = true,
 }: CatalogProps) {
     const [products, setProducts] = useState<CatalogProduct[]>(initialProducts);
     const [total, setTotal] = useState(initialTotal);
     const [categories, setCategories] = useState<CatalogCategory[]>(initialCategories);
     const [search, setSearch] = useState("");
-    const [categoryFilter, setCategoryFilter] = useState<number | null>(null);
+    const [categoryFilter, setCategoryFilter] = useState<number | null>(initialCategory);
     const [loading, setLoading] = useState(initialFailed);
     const [loadingMore, setLoadingMore] = useState(false);
     const [failed, setFailed] = useState(false);
@@ -124,43 +133,52 @@ export function Catalog({
     }, [hasMore, loading, loadMore]);
 
     return (
-        <div className="space-y-8">
-            {/* Buscador */}
-            <div className="relative max-w-xl mx-auto">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
-                <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Buscar productos..."
-                    aria-label="Buscar productos"
-                    className="w-full pl-11 pr-4 py-3 bg-white rounded-full border border-gray-100 text-sm outline-none focus:border-accent-pink/50 transition-colors shadow-sm"
-                />
-            </div>
+        <div className={stickySearch ? "space-y-4 md:space-y-8" : "space-y-8"}>
+            <div
+                className={
+                    stickySearch
+                        ? "sticky top-16 z-10 -mx-4 px-4 pt-2 pb-1 space-y-3 bg-bg-main md:static md:m-0 md:p-0 md:space-y-8"
+                        : "space-y-8"
+                }
+            >
+                {/* Buscador */}
+                <div className="relative max-w-xl mx-auto">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
+                    <input
+                        type="search"
+                        enterKeyHint="search"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Buscar productos..."
+                        aria-label="Buscar productos"
+                        className="w-full pl-11 pr-4 py-3 bg-white rounded-full border border-gray-100 text-sm outline-none focus:border-accent-pink/50 transition-colors shadow-sm"
+                    />
+                </div>
 
-            {/* Filtros de categoría */}
-            <div className="flex gap-2 overflow-x-auto pb-2 justify-start md:justify-center">
-                <button
-                    onClick={() => setCategoryFilter(null)}
-                    className={`px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all ${categoryFilter === null
-                            ? "bg-gradient-main text-white shadow-md shadow-accent-pink/20"
-                            : "bg-white text-text-secondary border border-gray-100 hover:border-accent-pink/50"
-                        }`}
-                >
-                    Todos
-                </button>
-                {categories.map((cat) => (
+                {/* Filtros de categoría */}
+                <div className="flex gap-2 overflow-x-auto pb-2 justify-start md:justify-center">
                     <button
-                        key={cat.id_category}
-                        onClick={() => setCategoryFilter(cat.id_category)}
-                        className={`px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all ${categoryFilter === cat.id_category
+                        onClick={() => setCategoryFilter(null)}
+                        className={`px-4 py-3 md:py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all ${categoryFilter === null
                                 ? "bg-gradient-main text-white shadow-md shadow-accent-pink/20"
                                 : "bg-white text-text-secondary border border-gray-100 hover:border-accent-pink/50"
                             }`}
                     >
-                        {cat.name}
+                        Todos
                     </button>
-                ))}
+                    {categories.map((cat) => (
+                        <button
+                            key={cat.id_category}
+                            onClick={() => setCategoryFilter(cat.id_category)}
+                            className={`px-4 py-3 md:py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all ${categoryFilter === cat.id_category
+                                    ? "bg-gradient-main text-white shadow-md shadow-accent-pink/20"
+                                    : "bg-white text-text-secondary border border-gray-100 hover:border-accent-pink/50"
+                                }`}
+                        >
+                            {cat.name}
+                        </button>
+                    ))}
+                </div>
             </div>
 
             {/* Productos */}
@@ -183,7 +201,7 @@ export function Catalog({
                             <ProductCard
                                 key={product.id_product}
                                 product={product}
-                                priority={index < 4}
+                                priority={eagerImages && index < 4}
                             />
                         ))}
                     </div>
