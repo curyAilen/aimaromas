@@ -82,10 +82,12 @@ export function NotificationPanel() {
     const hasNotifications = data.unreadCount > 0;
 
     return (
-        <div className="relative" ref={panelRef}>
+        <div className="md:relative" ref={panelRef}>
             <button
                 onClick={() => setOpen(!open)}
-                className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors relative"
+                aria-label="Notificaciones"
+                aria-expanded={open}
+                className="w-11 h-11 md:w-10 md:h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors relative"
             >
                 <Bell className="w-4 h-4 text-text-primary" />
                 {hasNotifications && (
@@ -94,14 +96,15 @@ export function NotificationPanel() {
             </button>
 
             {open && (
-                <div className="absolute right-0 top-12 w-80 bg-white rounded-2xl shadow-popup border border-gray-100 overflow-hidden z-50">
+                <div className="fixed inset-x-4 top-16 md:absolute md:inset-x-auto md:right-0 md:top-12 md:w-80 bg-white rounded-2xl shadow-popup border border-gray-100 overflow-hidden z-50">
                     <div className="flex items-center justify-between p-4 border-b border-gray-100">
                         <h3 className="text-sm font-semibold text-text-primary">
                             Notificaciones
                         </h3>
                         <button
                             onClick={() => setOpen(false)}
-                            className="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center"
+                            aria-label="Cerrar"
+                            className="w-10 h-10 -m-2 md:w-6 md:h-6 md:m-0 rounded-full hover:bg-gray-100 flex items-center justify-center"
                         >
                             <X className="w-3 h-3 text-text-secondary" />
                         </button>
@@ -116,6 +119,7 @@ export function NotificationPanel() {
                             <>
                                 {Number(data.unpaidDelivered.count) > 0 && (
                                     <Link
+                                        onClick={() => setOpen(false)}
                                         href="/admin/pedidos"
                                         className="block p-4 bg-red-50 border-b border-red-100 hover:bg-red-100 transition-colors"
                                     >
@@ -139,6 +143,7 @@ export function NotificationPanel() {
 
                                 {data.withdrawals.map((w) => (
                                     <Link
+                                        onClick={() => setOpen(false)}
                                         key={w.id_request}
                                         href="/admin/arrepentimientos"
                                         className="flex items-start gap-3 p-4 bg-yellow-50 border-b border-yellow-100 hover:bg-yellow-100 transition-colors"
@@ -163,6 +168,7 @@ export function NotificationPanel() {
                                         </p>
                                         {data.newOrders.map((o) => (
                                             <Link
+                                        onClick={() => setOpen(false)}
                                                 key={o.id_order}
                                                 href={`/admin/pedidos/${o.id_order}`}
                                                 className="flex items-center gap-3 p-4 hover:bg-gray-50 transition-colors"
@@ -190,6 +196,7 @@ export function NotificationPanel() {
                                         </p>
                                         {data.paidOrders.map((o) => (
                                             <Link
+                                        onClick={() => setOpen(false)}
                                                 key={o.id_order}
                                                 href={`/admin/pedidos/${o.id_order}`}
                                                 className="flex items-center gap-3 p-4 hover:bg-gray-50 transition-colors"

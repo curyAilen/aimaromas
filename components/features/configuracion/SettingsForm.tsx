@@ -96,7 +96,7 @@ export function SettingsForm() {
                 {/* Envío */}
                 <section className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6 space-y-4">
                     <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
+                        <div className="flex-none w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
                             <Truck className="w-5 h-5 text-accent-pink" />
                         </div>
                         <div>
@@ -144,7 +144,7 @@ export function SettingsForm() {
                 {/* Contacto y avisos */}
                 <section className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6 space-y-4">
                     <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
+                        <div className="flex-none w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
                             <MessageCircle className="w-5 h-5 text-accent-pink" />
                         </div>
                         <div>
@@ -187,7 +187,7 @@ export function SettingsForm() {
                                         update("order_notification_email", e.target.value)
                                     }
                                     placeholder="pedidos@tumarca.com"
-                                    className="input pl-10"
+                                    className="input !pl-10"
                                 />
                             </div>
                             <p className="text-[10px] text-text-secondary mt-1">
@@ -201,7 +201,7 @@ export function SettingsForm() {
                 {/* Información de compra */}
                 <section className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6 space-y-4">
                     <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
+                        <div className="flex-none w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
                             <Info className="w-5 h-5 text-accent-pink" />
                         </div>
                         <div>
@@ -242,7 +242,7 @@ export function SettingsForm() {
                 {/* Cumpleaños */}
                 <section className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6 space-y-4">
                     <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
+                        <div className="flex-none w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
                             <Cake className="w-5 h-5 text-accent-pink" />
                         </div>
                         <div>

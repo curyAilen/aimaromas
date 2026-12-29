@@ -20,20 +20,33 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* La tienda en el celular se comporta como una app */
-.tienda a,
-.tienda button,
-.tienda label {
+/* En el celular, la tienda y el panel se comportan como una app */
+:is(.tienda, .panel) :is(a, button, label) {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
 @media (max-width: 767px) {
   /* Con letra más chica que 16px, el iPhone agranda la pantalla al tocar un campo */
-  .tienda input,
-  .tienda textarea,
-  .tienda select {
+  :is(.tienda, .panel) :is(input, textarea, select) {
     font-size: 16px;
+  }
+
+  /* Panel: el botón de guardar de los formularios queda fijo abajo */
+  .barra-guardar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 30;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .barra-guardar > button {
+    flex: 1;
+    justify-content: center;
+    height: 3.25rem;
+    font-size: 1rem;
   }
 }
 

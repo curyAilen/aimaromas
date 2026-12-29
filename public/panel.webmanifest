@@ -1,0 +1,21 @@
+{
+  "id": "/admin",
+  "name": "AIMA Panel",
+  "short_name": "AIMA Panel",
+  "description": "Panel de administración de AIMA Aromas.",
+  "lang": "es-AR",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#1A1A1A",
+  "theme_color": "#F7F7F9",
+  "icons": [
+    { "src": "/icons/panel-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/panel-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/panel-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nuevo pedido", "url": "/admin/pedidos/nuevo" },
+    { "name": "Pedidos", "url": "/admin/pedidos" }
+  ]
+}

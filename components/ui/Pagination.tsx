@@ -45,7 +45,7 @@ export function Pagination({ page, totalPages, total, pageSize, onPageChange }: 
                     onClick={() => onPageChange(page - 1)}
                     disabled={page <= 1}
                     aria-label="Página anterior"
-                    className="w-8 h-8 rounded-full flex items-center justify-center bg-white border border-gray-100 text-text-secondary hover:border-accent-pink/50 disabled:opacity-40 disabled:hover:border-gray-100 transition-colors"
+                    className="w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center bg-white border border-gray-100 text-text-secondary hover:border-accent-pink/50 disabled:opacity-40 disabled:hover:border-gray-100 transition-colors"
                 >
                     <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -60,7 +60,7 @@ export function Pagination({ page, totalPages, total, pageSize, onPageChange }: 
                             key={p}
                             onClick={() => onPageChange(p)}
                             aria-current={p === page ? "page" : undefined}
-                            className={`min-w-8 h-8 px-2 rounded-full text-xs font-medium transition-all ${p === page
+                            className={`min-w-10 h-11 md:min-w-8 md:h-8 px-2 rounded-full text-xs font-medium transition-all ${p === page
                                     ? "bg-gradient-main text-white shadow-md shadow-accent-pink/20"
                                     : "bg-white border border-gray-100 text-text-secondary hover:border-accent-pink/50"
                                 }`}
@@ -74,7 +74,7 @@ export function Pagination({ page, totalPages, total, pageSize, onPageChange }: 
                     onClick={() => onPageChange(page + 1)}
                     disabled={page >= totalPages}
                     aria-label="Página siguiente"
-                    className="w-8 h-8 rounded-full flex items-center justify-center bg-white border border-gray-100 text-text-secondary hover:border-accent-pink/50 disabled:opacity-40 disabled:hover:border-gray-100 transition-colors"
+                    className="w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center bg-white border border-gray-100 text-text-secondary hover:border-accent-pink/50 disabled:opacity-40 disabled:hover:border-gray-100 transition-colors"
                 >
                     <ChevronRight className="w-4 h-4" />
                 </button>

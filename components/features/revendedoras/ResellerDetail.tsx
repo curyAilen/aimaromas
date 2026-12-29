@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileRow, RowBadge } from "@/components/ui/MobileRow";
 import { useEffect, useState } from "react";
 import { usePagination } from "@/components/ui/Pagination";
 import Link from "next/link";
@@ -192,15 +193,15 @@ export function ResellerDetail({ resellerId }: ResellerDetailProps) {
     return (
         <div className="space-y-6 max-w-6xl mx-auto">
             {/* Header */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 md:gap-4">
                 <Link
                     href="/admin/revendedoras"
-                    className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                    className="flex-none w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
                 >
                     <ArrowLeft className="w-4 h-4 text-text-primary" />
                 </Link>
-                <div className="flex-1">
-                    <h1 className="text-2xl font-bold text-text-primary">
+                <div className="flex-1 min-w-0">
+                    <h1 className="text-xl md:text-2xl break-words font-bold text-text-primary">
                         {reseller.name}
                     </h1>
                     <p className="text-sm text-text-secondary mt-1">
@@ -215,25 +216,27 @@ export function ResellerDetail({ resellerId }: ResellerDetailProps) {
                 <div className="flex items-center gap-2">
                     <Link
                         href={`/admin/revendedoras/${resellerId}/editar`}
-                        className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full px-4 py-2.5 text-sm font-medium hover:bg-gray-50 transition-colors"
+                        aria-label="Editar"
+                        className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full p-3 md:px-4 md:py-2.5 text-sm font-medium hover:bg-gray-50 transition-colors"
                     >
                         <Pencil className="w-4 h-4" />
-                        Editar
+                        <span className="hidden md:inline">Editar</span>
                     </Link>
                     <button
                         onClick={handleDelete}
-                        className="flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-full px-4 py-2.5 text-sm font-medium hover:bg-red-50 transition-colors"
+                        aria-label="Eliminar"
+                        className="flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-full p-3 md:px-4 md:py-2.5 text-sm font-medium hover:bg-red-50 transition-colors"
                     >
                         <Trash2 className="w-4 h-4" />
-                        Eliminar
+                        <span className="hidden md:inline">Eliminar</span>
                     </button>
                 </div>
             </div>
 
             {/* Ficha */}
             <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6">
-                <div className="flex items-start gap-5">
-                    <div className="w-16 h-16 rounded-full bg-gradient-main flex items-center justify-center text-white text-xl font-bold flex-shrink-0">
+                <div className="flex flex-col md:flex-row md:items-start gap-5">
+                    <div className="hidden md:flex w-16 h-16 rounded-full bg-gradient-main items-center justify-center text-white text-xl font-bold flex-shrink-0">
                         {getInitials(reseller.name)}
                     </div>
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -246,9 +249,12 @@ export function ResellerDetail({ resellerId }: ResellerDetailProps) {
                                     <p className="text-[10px] text-text-secondary uppercase tracking-wide">
                                         Teléfono
                                     </p>
-                                    <p className="text-sm font-medium text-text-primary">
+                                    <a
+                                        href={`tel:${reseller.phone}`}
+                                        className="text-sm font-medium text-text-primary underline underline-offset-4"
+                                    >
                                         {reseller.phone}
-                                    </p>
+                                    </a>
                                 </div>
                             </div>
                         )}
@@ -490,7 +496,46 @@ export function ResellerDetail({ resellerId }: ResellerDetailProps) {
                         Esta revendedora todavía no tiene pedidos
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
+                    <>
+                    <ul className="md:hidden border-t border-gray-100">
+                        {pagedOrders.map((order) => {
+                            const commissionPaid = order.commission_paid === 1;
+                            return (
+                                <MobileRow
+                                    key={order.id_order}
+                                    href={`/admin/pedidos/${order.id_order}`}
+                                    title={order.client_name}
+                                    subtitle={`#${order.id_order} · ${new Date(order.createdAt).toLocaleDateString("es-AR")}`}
+                                    value={formatCurrency(order.total)}
+                                    badges={
+                                        <>
+                                            <RowBadge tone={order.paid_at ? "green" : "orange"}>
+                                                {order.paid_at ? "Pagado" : "Sin pagar"}
+                                            </RowBadge>
+                                            {order.delivered_at && <RowBadge tone="green">Entregado</RowBadge>}
+                                        </>
+                                    }
+                                >
+                                    <div className="flex items-center justify-between gap-3">
+                                        <p className="text-sm text-text-primary">
+                                            Comisión <b>{formatCurrency(order.commission_amount)}</b>
+                                        </p>
+                                        <button
+                                            onClick={() => toggleCommissionPaid(order.id_order, commissionPaid)}
+                                            disabled={updatingCommission === order.id_order}
+                                            className={`h-11 px-4 rounded-full text-sm font-medium disabled:opacity-50 ${commissionPaid
+                                                ? "bg-gray-100 text-gray-600"
+                                                : "bg-green-700 text-white"
+                                                }`}
+                                        >
+                                            {commissionPaid ? "Marcar pendiente" : "Marcar pagada"}
+                                        </button>
+                                    </div>
+                                </MobileRow>
+                            );
+                        })}
+                    </ul>
+                    <div className="hidden md:block overflow-x-auto">
                         <table className="w-full min-w-[900px]">
                             <thead>
                                 <tr className="text-left text-xs text-text-secondary border-y border-gray-100 bg-gray-50/50">
@@ -589,6 +634,7 @@ export function ResellerDetail({ resellerId }: ResellerDetailProps) {
                             </tbody>
                         </table>
                     </div>
+                    </>
                 )}
             </div>
             {orders.length > 0 && <div className="px-2">{pagination}</div>}

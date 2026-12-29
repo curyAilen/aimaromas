@@ -1,6 +1,6 @@
 // Service worker de la tienda: lo único que hace es mostrar un aviso cuando no hay
 // conexión. No guarda páginas, precios ni datos del panel, así nunca se ve algo viejo.
-const CACHE = "aima-offline-v1";
+const CACHE = "aima-offline-v2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

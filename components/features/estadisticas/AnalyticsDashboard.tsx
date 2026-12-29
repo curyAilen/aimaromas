@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileRow } from "@/components/ui/MobileRow";
 import { useEffect, useState } from "react";
 import {
     TrendingUp,
@@ -184,14 +185,14 @@ export function AnalyticsDashboard() {
                         type="date"
                         value={from}
                         onChange={(e) => setFrom(e.target.value)}
-                        className="px-3 py-1.5 text-xs bg-transparent outline-none text-text-primary"
+                        className="flex-1 min-w-0 px-2 md:px-3 py-1.5 text-xs bg-transparent outline-none text-text-primary"
                     />
                     <span className="text-text-secondary text-xs">hasta</span>
                     <input
                         type="date"
                         value={to}
                         onChange={(e) => setTo(e.target.value)}
-                        className="px-3 py-1.5 text-xs bg-transparent outline-none text-text-primary"
+                        className="flex-1 min-w-0 px-2 md:px-3 py-1.5 text-xs bg-transparent outline-none text-text-primary"
                     />
                 </div>
             </div>
@@ -379,7 +380,7 @@ export function AnalyticsDashboard() {
 
             {/* Resto igual */}
             <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 overflow-hidden">
-                <div className="p-6 pb-3 flex items-center justify-between">
+                <div className="p-4 md:p-6 pb-3 flex items-center justify-between gap-3">
                     <h2 className="text-base font-semibold text-text-primary">
                         Top 10 clientes
                     </h2>
@@ -400,7 +401,19 @@ export function AnalyticsDashboard() {
                         Sin datos
                     </div>
                 ) : (
-                    <table className="w-full">
+                    <>
+                        <ul className="md:hidden border-t border-gray-100">
+                            {topClients.map((client, i) => (
+                                <MobileRow
+                                    key={client.id_client}
+                                    href={`/admin/clientes/${client.id_client}`}
+                                    title={`${i + 1}. ${client.name}`}
+                                    subtitle={`${client.order_count} pedido${Number(client.order_count) !== 1 ? "s" : ""}`}
+                                    value={formatCurrency(client.total_spent)}
+                                />
+                            ))}
+                        </ul>
+                    <table className="hidden md:table w-full">
                         <thead>
                             <tr className="text-left text-xs text-text-secondary border-y border-gray-100">
                                 <th className="px-6 py-3 font-medium">#</th>
@@ -433,11 +446,12 @@ export function AnalyticsDashboard() {
                             ))}
                         </tbody>
                     </table>
+                    </>
                 )}
             </div>
 
             <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 overflow-hidden">
-                <div className="p-6 pb-3 flex items-center justify-between">
+                <div className="p-4 md:p-6 pb-3 flex items-center justify-between gap-3">
                     <div>
                         <h2 className="text-base font-semibold text-text-primary">
                             Pedidos pendientes de pago
@@ -464,7 +478,19 @@ export function AnalyticsDashboard() {
                         🎉 ¡No hay pedidos pendientes de pago!
                     </div>
                 ) : (
-                    <table className="w-full">
+                    <>
+                        <ul className="md:hidden border-t border-gray-100">
+                            {pendingOrders.map((order) => (
+                                <MobileRow
+                                    key={order.id_order}
+                                    href={`/admin/pedidos/${order.id_order}`}
+                                    title={order.client_name}
+                                    subtitle={`#${order.id_order} · ${new Date(order.createdAt).toLocaleDateString("es-AR")}${order.delivered_at ? " · Entregado" : ""}`}
+                                    value={formatCurrency(order.total)}
+                                />
+                            ))}
+                        </ul>
+                    <table className="hidden md:table w-full">
                         <thead>
                             <tr className="text-left text-xs text-text-secondary border-y border-gray-100">
                                 <th className="px-6 py-3 font-medium">#</th>
@@ -506,11 +532,12 @@ export function AnalyticsDashboard() {
                             ))}
                         </tbody>
                     </table>
+                    </>
                 )}
             </div>
 
             <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 overflow-hidden">
-                <div className="p-6 pb-3 flex items-center justify-between">
+                <div className="p-4 md:p-6 pb-3 flex items-center justify-between gap-3">
                     <div>
                         <h2 className="text-base font-semibold text-text-primary">
                             Productos sin ventas en 60 días
@@ -534,7 +561,19 @@ export function AnalyticsDashboard() {
                         🎉 ¡Todos los productos tienen ventas recientes!
                     </div>
                 ) : (
-                    <table className="w-full">
+                    <>
+                        <ul className="md:hidden border-t border-gray-100">
+                            {staleProducts.map((p) => (
+                                <MobileRow
+                                    key={p.id_product}
+                                    href={`/admin/catalogo/${p.id_product}`}
+                                    title={p.name}
+                                    subtitle={`${p.category_name} · Última venta: ${p.last_sale ? new Date(p.last_sale).toLocaleDateString("es-AR") : "nunca"}`}
+                                    value={formatCurrency(p.price)}
+                                />
+                            ))}
+                        </ul>
+                    <table className="hidden md:table w-full">
                         <thead>
                             <tr className="text-left text-xs text-text-secondary border-y border-gray-100">
                                 <th className="px-6 py-3 font-medium">Producto</th>
@@ -574,6 +613,7 @@ export function AnalyticsDashboard() {
                             ))}
                         </tbody>
                     </table>
+                    </>
                 )}
             </div>
         </div>

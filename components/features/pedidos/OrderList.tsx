@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileRow, RowBadge } from "@/components/ui/MobileRow";
 import { useEffect, useState } from "react";
 import { usePagination } from "@/components/ui/Pagination";
 import Link from "next/link";
@@ -19,12 +20,36 @@ import { formatCurrency } from "@/lib/whatsapp";
 import type { Order } from "@/lib/types";
 import { CsvExportButton } from "@/components/ui/CsvExportButton";
 
+/** Campos que la API agrega a cada pedido de la lista */
+type OrderRow = Order & { reseller_name?: string | null; pays_next_month?: number };
+
+type Preset = "mes" | "mesPasado" | "año" | "todo";
+
+const PRESETS: { value: Preset; label: string }[] = [
+    { value: "mes", label: "Mes actual" },
+    { value: "mesPasado", label: "Mes pasado" },
+    { value: "año", label: "Este año" },
+    { value: "todo", label: "Todo" },
+];
+
+function presetRange(preset: Preset): [string, string] {
+    const now = new Date();
+    const day = (date: Date) => date.toISOString().slice(0, 10);
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    if (preset === "mes") return [day(new Date(year, month, 1)), day(now)];
+    if (preset === "mesPasado") return [day(new Date(year, month - 1, 1)), day(new Date(year, month, 0))];
+    if (preset === "año") return [day(new Date(year, 0, 1)), day(now)];
+    return ["2020-01-01", day(now)];
+}
+
 export function OrderList() {
-    const [orders, setOrders] = useState<Order[]>([]);
+    const [orders, setOrders] = useState<OrderRow[]>([]);
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
     const [paymentFilter, setPaymentFilter] = useState("");
     const [loading, setLoading] = useState(true);
+    const [showDates, setShowDates] = useState(false);
     const [updatingId, setUpdatingId] = useState<number | null>(null);
 
     const today = new Date();
@@ -40,8 +65,8 @@ export function OrderList() {
         to,
     ]);
 
-    async function loadOrders(query = "", status = "", payment = paymentFilter) {
-        setLoading(true);
+    async function loadOrders(query = "", status = "", payment = paymentFilter, silent = false) {
+        if (!silent) setLoading(true);
         try {
             const params = new URLSearchParams();
             if (query) params.set("search", query);
@@ -79,7 +104,8 @@ export function OrderList() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
             });
-            await loadOrders(search, statusFilter);
+            // Sin "Cargando...": la lista queda donde estaba
+            await loadOrders(search, statusFilter, paymentFilter, true);
         } catch (error) {
             console.error(error);
         } finally {
@@ -97,21 +123,10 @@ export function OrderList() {
         }
     }
 
-    function setRange(preset: "mes" | "mesPasado" | "año" | "todo") {
-        const now = new Date();
-        if (preset === "mes") {
-            setFrom(new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10));
-            setTo(now.toISOString().slice(0, 10));
-        } else if (preset === "mesPasado") {
-            setFrom(new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().slice(0, 10));
-            setTo(new Date(now.getFullYear(), now.getMonth(), 0).toISOString().slice(0, 10));
-        } else if (preset === "año") {
-            setFrom(new Date(now.getFullYear(), 0, 1).toISOString().slice(0, 10));
-            setTo(now.toISOString().slice(0, 10));
-        } else {
-            setFrom("2020-01-01");
-            setTo(now.toISOString().slice(0, 10));
-        }
+    function setRange(preset: Preset) {
+        const [presetFrom, presetTo] = presetRange(preset);
+        setFrom(presetFrom);
+        setTo(presetTo);
     }
 
     return (
@@ -135,44 +150,66 @@ export function OrderList() {
                         className="flex items-center gap-2 bg-gradient-main text-white rounded-full px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-all active:scale-95"
                     >
                         <Plus className="w-4 h-4" />
-                        Nuevo pedido
+                        <span className="hidden md:inline">Nuevo pedido</span>
+                        <span className="md:hidden">Nuevo</span>
                     </Link>
                 </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-3">
-                <div className="flex items-center gap-2 text-xs text-text-secondary">
+            <div className="md:bg-white md:rounded-2xl md:border md:border-gray-100 md:p-4 space-y-3">
+                <div className="hidden md:flex items-center gap-2 text-xs text-text-secondary">
                     <Calendar className="w-3.5 h-3.5" />
                     <span className="font-medium">Período</span>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                    <button onClick={() => setRange("mes")} className="px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-text-secondary hover:bg-gray-200 transition-colors">Mes actual</button>
-                    <button onClick={() => setRange("mesPasado")} className="px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-text-secondary hover:bg-gray-200 transition-colors">Mes pasado</button>
-                    <button onClick={() => setRange("año")} className="px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-text-secondary hover:bg-gray-200 transition-colors">Este año</button>
-                    <button onClick={() => setRange("todo")} className="px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-text-secondary hover:bg-gray-200 transition-colors">Todo</button>
+                <div className="flex md:flex-wrap gap-2 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
+                    {PRESETS.map(({ value, label }) => {
+                        const [presetFrom, presetTo] = presetRange(value);
+                        const active = from === presetFrom && to === presetTo;
+                        return (
+                            <button
+                                key={value}
+                                onClick={() => setRange(value)}
+                                aria-pressed={active}
+                                className={`flex-none px-4 py-3 md:px-3 md:py-1.5 rounded-full text-xs font-medium transition-colors ${active
+                                    ? "bg-text-primary text-white"
+                                    : "bg-white md:bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                    }`}
+                            >
+                                {label}
+                            </button>
+                        );
+                    })}
+                    <button
+                        onClick={() => setShowDates(!showDates)}
+                        aria-expanded={showDates}
+                        className="md:hidden flex-none flex items-center gap-1.5 px-4 py-3 rounded-full text-xs font-medium bg-white text-gray-600"
+                    >
+                        <Calendar className="w-3.5 h-3.5" />
+                        Fechas
+                    </button>
                 </div>
-                <div className="flex items-center gap-2">
-                    <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-accent-pink/50" />
+                <div className={`${showDates ? "flex" : "hidden"} md:flex items-center gap-2`}>
+                    <input type="date" aria-label="Desde" value={from} onChange={(e) => setFrom(e.target.value)} className="flex-1 md:flex-none min-w-0 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm outline-none focus:border-accent-pink/50" />
                     <span className="text-text-secondary text-xs">hasta</span>
-                    <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-accent-pink/50" />
+                    <input type="date" aria-label="Hasta" value={to} onChange={(e) => setTo(e.target.value)} className="flex-1 md:flex-none min-w-0 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm outline-none focus:border-accent-pink/50" />
                 </div>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-3">
-                <div className="relative flex-1">
+            <div className="grid grid-cols-2 md:flex gap-2 md:gap-3">
+                <div className="relative col-span-2 md:flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Buscar por cliente, teléfono o N° de pedido..."
+                        placeholder="Cliente, teléfono o N° de pedido"
                         className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-gray-100 text-sm outline-none focus:border-accent-pink/50 transition-colors"
                     />
                 </div>
                 <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-4 py-2.5 bg-white rounded-xl border border-gray-100 text-sm outline-none focus:border-accent-pink/50 transition-colors"
+                    className="min-w-0 px-3 md:px-4 py-2.5 bg-white rounded-xl border border-gray-100 text-sm outline-none focus:border-accent-pink/50 transition-colors"
                 >
                     <option value="">Todos los estados</option>
                     <option value="pending">Pendiente</option>
@@ -183,9 +220,9 @@ export function OrderList() {
                 <select
                     value={paymentFilter}
                     onChange={(e) => setPaymentFilter(e.target.value)}
-                    className="px-4 py-2.5 bg-white rounded-xl border border-gray-100 text-sm outline-none focus:border-accent-pink/50 transition-colors"
+                    className="min-w-0 px-3 md:px-4 py-2.5 bg-white rounded-xl border border-gray-100 text-sm outline-none focus:border-accent-pink/50 transition-colors"
                 >
-                    <option value="">Pagos y entregas: todos</option>
+                    <option value="">Pagos: todos</option>
                     <option value="paid">Abonados</option>
                     <option value="delivered">Entregados</option>
                     <option value="unpaid">Pendientes de pago</option>
@@ -203,7 +240,85 @@ export function OrderList() {
                 </div>
             ) : (
                 <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 overflow-hidden">
-                    <div className="overflow-x-auto">
+                    <ul className="md:hidden">
+                        {pagedOrders.map((order) => {
+                            const isCancelled = order.status === "cancelled";
+                            const isPaid = !!order.paid_at;
+                            const isDelivered = !!order.delivered_at;
+                            const isUpdating = updatingId === order.id_order;
+                            const toggle = "h-11 flex-1 rounded-full border text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50";
+
+                            return (
+                                <MobileRow
+                                    key={order.id_order}
+                                    href={`/admin/pedidos/${order.id_order}`}
+                                    title={order.client_name}
+                                    subtitle={
+                                        <>
+                                            #{order.id_order} ·{" "}
+                                            {new Date(order.createdAt).toLocaleDateString("es-AR", {
+                                                day: "2-digit",
+                                                month: "2-digit",
+                                                year: "2-digit",
+                                            })}
+                                            {order.reseller_name && ` · ${order.reseller_name}`}
+                                        </>
+                                    }
+                                    value={formatCurrency(order.total)}
+                                    badges={
+                                        isCancelled ? (
+                                            <RowBadge tone="gray">Cancelado</RowBadge>
+                                        ) : !isPaid && order.pays_next_month === 1 ? (
+                                            <RowBadge tone="purple">Se cobra el mes siguiente</RowBadge>
+                                        ) : undefined
+                                    }
+                                >
+                                    {isCancelled ? (
+                                        <button
+                                            onClick={() => {
+                                                if (confirm(`¿Reactivar el pedido #${order.id_order}?`)) {
+                                                    updateOrder(order.id_order, { status: "pending" });
+                                                }
+                                            }}
+                                            disabled={isUpdating}
+                                            className={`${toggle} w-full border-gray-200 text-text-primary`}
+                                        >
+                                            <RotateCcw className="w-4 h-4" />
+                                            Reactivar
+                                        </button>
+                                    ) : (
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={() => updateOrder(order.id_order, { markPaid: !isPaid })}
+                                                disabled={isUpdating}
+                                                aria-pressed={isPaid}
+                                                className={`${toggle} ${isPaid
+                                                    ? "bg-green-100 border-green-100 text-green-800"
+                                                    : "border-gray-200 text-gray-600"
+                                                    }`}
+                                            >
+                                                <CheckCircle2 className="w-4 h-4" />
+                                                {isPaid ? "Pagado" : "Sin pagar"}
+                                            </button>
+                                            <button
+                                                onClick={() => updateOrder(order.id_order, { markDelivered: !isDelivered })}
+                                                disabled={isUpdating}
+                                                aria-pressed={isDelivered}
+                                                className={`${toggle} ${isDelivered
+                                                    ? "bg-green-100 border-green-100 text-green-800"
+                                                    : "border-gray-200 text-gray-600"
+                                                    }`}
+                                            >
+                                                <Truck className="w-4 h-4" />
+                                                {isDelivered ? "Entregado" : "Sin entregar"}
+                                            </button>
+                                        </div>
+                                    )}
+                                </MobileRow>
+                            );
+                        })}
+                    </ul>
+                    <div className="hidden md:block overflow-x-auto">
                         <table className="w-full min-w-[1300px]">
                             <thead>
                                 <tr className="text-left text-xs text-text-secondary border-b border-gray-100">

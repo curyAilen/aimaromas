@@ -21,5 +21,10 @@ a{display:inline-block;background:#1A1A1A;color:#fff;border-radius:999px;padding
 <p>Revisá tu wifi o tus datos. Tu carrito sigue guardado.</p>
 <a href="" id="retry">Probar de nuevo</a>
 </main>
+<script>
+if (location.pathname.startsWith("/admin")) {
+  document.querySelector("p").textContent = "Revisá tu wifi o tus datos. Lo que no llegaste a guardar hay que cargarlo de nuevo.";
+}
+</script>
 </body>
 </html>

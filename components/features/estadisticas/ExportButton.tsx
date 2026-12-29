@@ -45,10 +45,11 @@ export function ExportButton({ data, filename, columns }: ExportButtonProps) {
         <button
             onClick={handleExport}
             disabled={data.length === 0}
-            className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full px-3 py-1.5 text-xs font-medium hover:bg-gray-50 transition-colors disabled:opacity-50"
+            aria-label="Exportar CSV"
+            className="flex-none flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full px-4 py-3 md:px-3 md:py-1.5 text-xs font-medium hover:bg-gray-50 transition-colors disabled:opacity-50"
         >
             <Download className="w-3.5 h-3.5" />
-            Exportar CSV
+            <span className="hidden md:inline">Exportar CSV</span>
         </button>
     );
 }

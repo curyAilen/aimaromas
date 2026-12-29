@@ -190,7 +190,7 @@ export function UsersManager() {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
+                    <div className="flex-none w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
                         <Users className="w-5 h-5 text-accent-pink" />
                     </div>
                     <div>
@@ -342,7 +342,7 @@ export function UsersManager() {
                     {users.map((user) => (
                         <div
                             key={user.id_user}
-                            className={`flex items-center gap-4 p-3 rounded-2xl border transition-colors ${user.active === 1
+                            className={`flex flex-wrap md:flex-nowrap items-center gap-3 md:gap-4 p-3 rounded-2xl border transition-colors ${user.active === 1
                                     ? "bg-white border-gray-100"
                                     : "bg-gray-50 border-gray-100 opacity-60"
                                 }`}
@@ -383,10 +383,10 @@ export function UsersManager() {
                                 </p>
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="basis-full md:basis-auto flex items-center gap-2 *:flex-1 *:justify-center md:*:flex-none">
                                 <button
                                     onClick={() => openEditModal(user)}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-text-primary hover:bg-gray-200 transition-colors"
+                                    className="flex items-center gap-1.5 px-3 py-3 md:py-1.5 rounded-full text-xs font-medium bg-gray-100 text-text-primary hover:bg-gray-200 transition-colors"
                                 >
                                     <Pencil className="w-3 h-3" />
                                     Editar
@@ -394,7 +394,7 @@ export function UsersManager() {
 
                                 <button
                                     onClick={() => toggleActive(user)}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${user.active === 1
+                                    className={`flex items-center gap-1.5 px-3 py-3 md:py-1.5 rounded-full text-xs font-medium transition-colors ${user.active === 1
                                             ? "bg-red-50 text-red-600 hover:bg-red-100"
                                             : "bg-green-50 text-green-600 hover:bg-green-100"
                                         }`}
@@ -420,7 +420,7 @@ export function UsersManager() {
             {/* Modal de edición */}
             {editingUser && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-3xl shadow-popup border border-gray-100 max-w-md w-full p-6 space-y-4">
+                    <div className="bg-white rounded-3xl shadow-popup border border-gray-100 max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 md:p-6 space-y-4">
                         <div className="flex items-center justify-between">
                             <h3 className="text-base font-semibold text-text-primary">
                                 Editar usuario

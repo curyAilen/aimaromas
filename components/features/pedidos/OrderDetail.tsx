@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileRow } from "@/components/ui/MobileRow";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -193,7 +194,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                 <div className="flex items-center gap-4">
                     <Link
                         href="/admin/pedidos"
-                        className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                        className="flex-none w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4 text-text-primary" />
                     </Link>
@@ -221,7 +222,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                     </span>
                     <button
                         onClick={handleDelete}
-                        className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-red-50 transition-colors"
+                        className="flex-none w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-red-50 transition-colors"
                         title="Eliminar pedido"
                     >
                         <Trash2 className="w-4 h-4 text-red-500" />
@@ -230,12 +231,12 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
             </div>
 
             {/* Botones de acción */}
-            <div className="flex flex-wrap gap-3">
+            <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:gap-3">
                 {order.status === "pending" && (
                     <button
                         onClick={() => updateOrder({ status: "confirmed" })}
                         disabled={updating}
-                        className="flex items-center gap-2 bg-blue-500 text-white rounded-full px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-all active:scale-95 disabled:opacity-50"
+                        className="col-span-2 flex items-center gap-2 bg-blue-500 text-white rounded-full justify-center px-3 py-3 md:px-5 md:py-2.5 text-sm font-medium hover:opacity-90 transition-all active:scale-95 disabled:opacity-50"
                     >
                         <CheckCircle2 className="w-4 h-4" />
                         Confirmar pedido
@@ -245,7 +246,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                 <button
                     onClick={() => updateOrder({ markDelivered: !isDelivered })}
                     disabled={updating}
-                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all active:scale-95 disabled:opacity-50 ${isDelivered
+                    className={`flex items-center gap-2 rounded-full justify-center px-3 py-3 md:px-5 md:py-2.5 text-sm font-medium transition-all active:scale-95 disabled:opacity-50 ${isDelivered
                             ? "bg-green-100 text-green-700 hover:bg-green-200"
                             : "bg-green-500 text-white hover:opacity-90"
                         }`}
@@ -257,7 +258,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                 <button
                     onClick={() => updateOrder({ markPaid: !isPaid })}
                     disabled={updating}
-                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all active:scale-95 disabled:opacity-50 ${isPaid
+                    className={`flex items-center gap-2 rounded-full justify-center px-3 py-3 md:px-5 md:py-2.5 text-sm font-medium transition-all active:scale-95 disabled:opacity-50 ${isPaid
                             ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
                             : "bg-emerald-500 text-white hover:opacity-90"
                         }`}
@@ -268,10 +269,10 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
 
                 <button
                     onClick={handleSendWhatsApp}
-                    className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full px-5 py-2.5 text-sm font-medium hover:bg-gray-50 transition-all active:scale-95"
+                    className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full justify-center px-3 py-3 md:px-5 md:py-2.5 text-sm font-medium hover:bg-gray-50 transition-all active:scale-95"
                 >
                     <MessageCircle className="w-4 h-4" />
-                    Reenviar por WhatsApp
+                    WhatsApp
                 </button>
 
                 {order.status !== "cancelled" && (
@@ -282,7 +283,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                             }
                         }}
                         disabled={updating}
-                        className="flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-full px-5 py-2.5 text-sm font-medium hover:bg-red-50 transition-all active:scale-95 disabled:opacity-50"
+                        className="flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-full justify-center px-3 py-3 md:px-5 md:py-2.5 text-sm font-medium hover:bg-red-50 transition-all active:scale-95 disabled:opacity-50"
                     >
                         <XCircle className="w-4 h-4" />
                         Cancelar pedido
@@ -304,9 +305,12 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                     </div>
                     <div>
                         <p className="text-xs text-text-secondary">Teléfono</p>
-                        <p className="text-sm font-medium text-text-primary">
+                        <a
+                            href={`tel:${order.client_phone}`}
+                            className="inline-block py-1 text-sm font-medium text-text-primary underline underline-offset-4"
+                        >
                             {order.client_phone}
-                        </p>
+                        </a>
                     </div>
                 </div>
 
@@ -451,7 +455,22 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                         Productos
                     </h2>
                 </div>
-                <table className="w-full">
+                <ul className="md:hidden">
+                    {order.items.map((item: OrderItem) => (
+                        <MobileRow
+                            key={item.id_item}
+                            title={item.product_name}
+                            subtitle={
+                                <>
+                                    {item.variant_scent && `${item.variant_scent} · `}
+                                    {item.quantity} x {formatCurrency(item.unit_price)}
+                                </>
+                            }
+                            value={formatCurrency(item.subtotal)}
+                        />
+                    ))}
+                </ul>
+                <table className="hidden md:table w-full">
                     <thead>
                         <tr className="text-left text-xs text-text-secondary border-b border-gray-100">
                             <th className="px-6 py-3 font-medium">Producto</th>

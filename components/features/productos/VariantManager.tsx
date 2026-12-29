@@ -125,7 +125,7 @@ export function VariantManager({ productId }: VariantManagerProps) {
     return (
         <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6 space-y-4">
             <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
+                <div className="flex-none w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
                     <Tag className="w-5 h-5 text-accent-pink" />
                 </div>
                 <div>
@@ -169,7 +169,8 @@ export function VariantManager({ productId }: VariantManagerProps) {
                                     </label>
                                     <button
                                         onClick={() => handleDelete(variant.id_variant, variant.scent)}
-                                        className="w-6 h-6 rounded-full hover:bg-white/60 flex items-center justify-center transition-colors"
+                                        aria-label={`Eliminar ${variant.scent}`}
+                                        className="w-10 h-10 md:w-6 md:h-6 rounded-full hover:bg-white/60 flex items-center justify-center transition-colors"
                                         title="Eliminar"
                                     >
                                         <Trash2 className="w-3 h-3 text-red-500" />
@@ -207,7 +208,8 @@ export function VariantManager({ productId }: VariantManagerProps) {
                                         setSearch("");
                                         setNewScent("");
                                     }}
-                                    className="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center"
+                                    aria-label="Cerrar"
+                                    className="w-11 h-11 md:w-6 md:h-6 rounded-full hover:bg-gray-100 flex items-center justify-center"
                                 >
                                     <X className="w-3.5 h-3.5 text-text-secondary" />
                                 </button>
@@ -251,7 +253,7 @@ export function VariantManager({ productId }: VariantManagerProps) {
                                             key={scent}
                                             onClick={() => addScent(scent)}
                                             disabled={adding}
-                                            className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm text-text-primary disabled:opacity-50 flex items-center justify-between group"
+                                            className="w-full text-left px-3 py-3 md:py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm text-text-primary disabled:opacity-50 flex items-center justify-between group"
                                         >
                                             <span>{scent}</span>
                                             <Plus className="w-3.5 h-3.5 text-text-secondary opacity-0 group-hover:opacity-100 transition-opacity" />

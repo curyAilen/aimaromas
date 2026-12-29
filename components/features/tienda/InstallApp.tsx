@@ -73,7 +73,15 @@ const STEPS: Record<"ios" | "in-app" | "other", string> = {
  * Invitación a instalar la tienda en el celular. Si ya está instalada no aparece.
  * `dismissible` agrega la cruz para ocultarla (en la portada).
  */
-export function InstallApp({ dismissible = false }: { dismissible?: boolean }) {
+export function InstallApp({
+    dismissible = false,
+    title = "Tené AIMA en tu celular",
+    icon = "/icons/icon-192.png",
+}: {
+    dismissible?: boolean;
+    title?: string;
+    icon?: string;
+}) {
     const platform = useSyncExternalStore<Platform>(subscribe, getPlatform, () => "hidden");
     const dismissed = useSyncExternalStore(subscribe, isDismissed, () => true);
     const [showSteps, setShowSteps] = useState(false);
@@ -110,14 +118,14 @@ export function InstallApp({ dismissible = false }: { dismissible?: boolean }) {
             <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                    src="/icons/icon-192.png"
+                    src={icon}
                     alt=""
                     width={44}
                     height={44}
                     className="w-11 h-11 rounded-xl flex-none"
                 />
                 <p className="flex-1 min-w-0 text-sm font-semibold text-text-primary leading-snug">
-                    Tené AIMA en tu celular
+                    {title}
                 </p>
                 <button
                     type="button"
