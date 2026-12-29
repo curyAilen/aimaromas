@@ -35,6 +35,11 @@ export async function proxy(req: NextRequest) {
         return NextResponse.next();
     }
 
+    // Recupero de contraseña: se usa sin haber iniciado sesión
+    if (pathname === "/admin/recuperar" || pathname === "/admin/restablecer") {
+        return NextResponse.next();
+    }
+
     // 2. Si está en una ruta pública
     if (isPublicRoute) {
         // Si está en "/" y está logueado → redirigir a /admin
@@ -79,4 +84,4 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
     matcher: ["/((?!api|_next/static|_next/image|favicon.ico|logo.png).*)"],
-};
+};

@@ -50,8 +50,9 @@ export async function POST(req: NextRequest) {
         }
 
         const [rows] = await pool.query<UserRow[]>(
-            // Solo usuarias activas: una usuaria dada de baja no puede entrar
-            "SELECT id_user, email, password, name, role FROM users WHERE email = ? AND active = 1 LIMIT 1",
+            // Solo usuarias activas: una usuaria dada de baja no puede entrar.
+            // LOWER/TRIM: TiDB distingue mayúsculas, y el email pudo cargarse a mano.
+            "SELECT id_user, email, password, name, role FROM users WHERE LOWER(TRIM(email)) = ? AND active = 1 LIMIT 1",
             [String(email).trim().toLowerCase()]
         );
 
