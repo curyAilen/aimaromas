@@ -1,7 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+    AuthCard,
+    AuthError,
+    authButtonClass,
+    authInputClass,
+} from "@/components/features/auth/AuthCard";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Turnstile, turnstileConfigured } from "@/components/ui/Turnstile";
 
 export default function LoginPage() {
@@ -50,70 +58,57 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-soft p-4">
-            <div className="bg-white rounded-3xl shadow-popup p-8 w-full max-w-md border border-gray-100/50">
-                <div className="flex items-center justify-center gap-2 mb-8">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-main flex items-center justify-center">
-                        <span className="text-white font-bold">A</span>
-                    </div>
-                    <span className="text-2xl font-bold text-text-primary">
-                        AIMA Aromas
-                    </span>
+        <AuthCard title="Iniciar sesión" subtitle="Panel de administración">
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                    <label htmlFor="email" className="text-xs font-medium text-text-secondary block mb-1.5">
+                        Email
+                    </label>
+                    <input
+                        id="email"
+                        type="email"
+                        autoComplete="username"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        placeholder="admin@aimaaromas.com"
+                        className={authInputClass}
+                    />
                 </div>
 
-                <h1 className="text-2xl font-bold text-text-primary text-center mb-2">
-                    Iniciar sesión
-                </h1>
-                <p className="text-sm text-text-secondary text-center mb-6">
-                    Panel de administración
-                </p>
+                <div>
+                    <label htmlFor="password" className="text-xs font-medium text-text-secondary block mb-1.5">
+                        Contraseña
+                    </label>
+                    <PasswordInput
+                        id="password"
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        placeholder="••••••••"
+                        className={authInputClass}
+                    />
+                </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label className="text-xs font-medium text-text-secondary block mb-1.5">
-                            Email
-                        </label>
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                            placeholder="admin@aimaaromas.com"
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-accent-pink/50 focus:ring-2 focus:ring-accent-pink/10 transition-all"
-                        />
-                    </div>
+                <Turnstile onToken={setTurnstileToken} resetKey={turnstileReset} />
 
-                    <div>
-                        <label className="text-xs font-medium text-text-secondary block mb-1.5">
-                            Contraseña
-                        </label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            placeholder="••••••••"
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-accent-pink/50 focus:ring-2 focus:ring-accent-pink/10 transition-all"
-                        />
-                    </div>
+                {error && <AuthError>{error}</AuthError>}
 
-                    <Turnstile onToken={setTurnstileToken} resetKey={turnstileReset} />
-
-                    {error && (
-                        <div className="bg-red-50 border border-red-100 text-red-600 text-xs rounded-xl px-4 py-2.5">
-                            {error}
-                        </div>
-                    )}
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-gradient-main text-white rounded-full px-6 py-3 text-base font-medium hover:opacity-90 transition-all active:scale-95 disabled:opacity-50"
-                    >
-                        {loading ? "Ingresando..." : "Ingresar"}
-                    </button>
-                </form>
-            </div>
-        </div>
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className={authButtonClass}
+                >
+                    {loading ? "Ingresando..." : "Ingresar"}
+                </button>
+                <Link
+                    href="/admin/recuperar"
+                    className="block text-center text-sm text-text-secondary hover:text-text-primary"
+                >
+                    Olvidé mi contraseña
+                </Link>
+            </form>
+        </AuthCard>
     );
 }

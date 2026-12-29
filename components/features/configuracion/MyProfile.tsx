@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { User, Save, Loader2, Lock, Check, X } from "lucide-react";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function MyProfile() {
     const [loading, setLoading] = useState(true);
@@ -228,8 +229,8 @@ export function MyProfile() {
                                     <label className="text-xs font-medium text-text-secondary block mb-1.5">
                                         Contraseña actual
                                     </label>
-                                    <input
-                                        type="password"
+                                    <PasswordInput
+                                        autoComplete="current-password"
                                         value={currentPassword}
                                         onChange={(e) => setCurrentPassword(e.target.value)}
                                         className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-accent-pink/50"
@@ -240,8 +241,8 @@ export function MyProfile() {
                                         <label className="text-xs font-medium text-text-secondary block mb-1.5">
                                             Nueva contraseña
                                         </label>
-                                        <input
-                                            type="password"
+                                        <PasswordInput
+                                            autoComplete="new-password"
                                             value={newPassword}
                                             onChange={(e) => setNewPassword(e.target.value)}
                                             className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-accent-pink/50"
@@ -252,8 +253,8 @@ export function MyProfile() {
                                         <label className="text-xs font-medium text-text-secondary block mb-1.5">
                                             Confirmar contraseña
                                         </label>
-                                        <input
-                                            type="password"
+                                        <PasswordInput
+                                            autoComplete="new-password"
                                             value={confirmPassword}
                                             onChange={(e) => setConfirmPassword(e.target.value)}
                                             className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-accent-pink/50"

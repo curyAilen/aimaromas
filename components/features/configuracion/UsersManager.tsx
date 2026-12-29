@@ -12,6 +12,7 @@ import {
     Pencil,
     Save,
 } from "lucide-react";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 interface User {
     id_user: number;
@@ -257,8 +258,8 @@ export function UsersManager() {
                             <label className="text-xs font-medium text-text-secondary block mb-1.5">
                                 Contraseña *
                             </label>
-                            <input
-                                type="password"
+                            <PasswordInput
+                                autoComplete="new-password"
                                 required
                                 minLength={6}
                                 value={form.password}
@@ -486,8 +487,8 @@ export function UsersManager() {
                                 <label className="text-xs font-medium text-text-secondary block mb-1.5">
                                     Nueva contraseña (dejar vacío para no cambiar)
                                 </label>
-                                <input
-                                    type="password"
+                                <PasswordInput
+                                    autoComplete="new-password"
                                     value={editForm.newPassword}
                                     onChange={(e) =>
                                         setEditForm((p) => ({

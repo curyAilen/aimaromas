@@ -34,12 +34,20 @@ function esc(value: string): string {
         .replace(/"/g, "&quot;");
 }
 
+interface Mail {
+    replyTo?: string;
+    subject: string;
+    text: string;
+    html?: string;
+}
+
 /** Manda un mail a la casilla de avisos de la tienda. */
-async function sendToShop(
-    apiKey: string,
-    mail: { replyTo: string; subject: string; text: string; html?: string }
-): Promise<void> {
+async function sendToShop(apiKey: string, mail: Mail): Promise<void> {
     const { order_notification_email: to } = await getSettings(["order_notification_email"]);
+    await sendMail(apiKey, to, mail);
+}
+
+async function sendMail(apiKey: string, to: string, mail: Mail): Promise<void> {
     const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -54,7 +62,7 @@ async function sendToShop(
         signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) {
-        console.error("Resend rechazó el aviso:", res.status, await res.text());
+        console.error("Resend rechazó el mail:", res.status, await res.text());
     }
 }
 
@@ -151,4 +159,38 @@ export async function sendWithdrawalEmail(request: {
     } catch (error) {
         console.error("No se pudo enviar el aviso de arrepentimiento:", error);
     }
+}
+
+/** Link para crear una contraseña nueva del panel. */
+export async function sendPasswordResetEmail(reset: {
+    to: string;
+    name: string;
+    url: string;
+    minutes: number;
+}): Promise<void> {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+        console.warn("Recupero de contraseña no enviado: falta RESEND_API_KEY.");
+        return;
+    }
+    const ignore = "Si no lo pediste, ignorá este mail: tu contraseña sigue siendo la misma.";
+    await sendMail(apiKey, reset.to, {
+        subject: "Creá tu contraseña nueva de AIMA Aromas",
+        text: [
+            `Hola ${reset.name}:`,
+            "",
+            "Pediste crear una contraseña nueva para el panel de AIMA Aromas. Entrá a este link:",
+            reset.url,
+            "",
+            `Vence en ${reset.minutes} minutos y sirve una sola vez.`,
+            ignore,
+        ].join("\n"),
+        html: `
+<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#222">
+  <h2 style="margin:0 0 16px">Creá tu contraseña nueva</h2>
+  <p>Hola ${esc(reset.name)}: pediste crear una contraseña nueva para el panel de AIMA Aromas.</p>
+  <p style="margin:24px 0"><a href="${esc(reset.url)}" style="background:#ec4899;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Crear contraseña nueva</a></p>
+  <p style="color:#666;font-size:14px">El link vence en ${reset.minutes} minutos y sirve una sola vez. ${ignore}</p>
+</div>`,
+    });
 }
