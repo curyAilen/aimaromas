@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Minus, Plus, ShoppingBag, Check, Zap, Clock, MessageCircle } from "lucide-react";
+import { Minus, Plus, ShoppingBag, Check, Zap, Clock, MessageCircle } from "lucide-react";
 import { buildWhatsAppUrl, formatCurrency } from "@/lib/whatsapp";
+import { BackToShop } from "@/components/layout/BackToShop";
 import { useCart } from "@/lib/cart-context";
 import { optimizeImage } from "@/lib/slug";
 import type { CatalogProduct, ProductVariantPublic } from "@/lib/catalog";
@@ -63,16 +64,25 @@ export function ProductDetail({ product, images, variants, whatsappNumber, leadT
     );
     const currentImage = optimizeImage(images[selectedImage]?.url, "f_auto,q_auto,c_fill,ar_1:1,w_900");
 
+    const addButtonClass = `w-full flex items-center justify-center gap-2 rounded-full text-base font-medium transition-all active:scale-95 ${added
+        ? "bg-green-700 text-white"
+        : "bg-gradient-main text-white hover:opacity-90"
+        }`;
+    const addButtonContent = added ? (
+        <>
+            <Check className="w-5 h-5" />
+            ¡Agregado!
+        </>
+    ) : (
+        <>
+            <ShoppingBag className="w-5 h-5" />
+            Agregar al carrito
+        </>
+    );
+
     return (
-        <div className="max-w-6xl mx-auto px-4 py-6 md:py-8 space-y-6">
-            {/* Volver */}
-            <Link
-                href="/"
-                className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-accent-pink transition-colors"
-            >
-                <ArrowLeft className="w-4 h-4" />
-                Volver a la tienda
-            </Link>
+        <div className="max-w-6xl mx-auto px-4 py-2 md:py-8 space-y-2 md:space-y-6">
+            <BackToShop />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                 {/* Galería */}
@@ -229,8 +239,9 @@ export function ProductDetail({ product, images, variants, whatsappNumber, leadT
                         </p>
                         <div className="flex items-center gap-3">
                             <button
+                                aria-label="Quitar uno"
                                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                                className="w-12 h-12 md:w-10 md:h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors"
                             >
                                 <Minus className="w-4 h-4 text-text-primary" />
                             </button>
@@ -238,42 +249,39 @@ export function ProductDetail({ product, images, variants, whatsappNumber, leadT
                                 {quantity}
                             </span>
                             <button
+                                aria-label="Agregar uno"
                                 onClick={() => setQuantity(quantity + 1)}
-                                className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                                className="w-12 h-12 md:w-10 md:h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors"
                             >
                                 <Plus className="w-4 h-4 text-text-primary" />
                             </button>
                         </div>
                     </div>
 
-                    {/* Botón agregar */}
-                    <button
-                        onClick={handleAddToCart}
-                        className={`w-full flex items-center justify-center gap-2 rounded-full px-6 py-4 text-base font-medium transition-all active:scale-95 ${added
-                                ? "bg-green-500 text-white"
-                                : "bg-gradient-main text-white hover:opacity-90"
-                            }`}
-                    >
-                        {added ? (
-                            <>
-                                <Check className="w-5 h-5" />
-                                ¡Agregado!
-                            </>
-                        ) : (
-                            <>
-                                <ShoppingBag className="w-5 h-5" />
-                                Agregar al carrito
-                            </>
-                        )}
-                    </button>
+                    {/* Botón agregar: en el celular queda siempre a mano, abajo */}
+                    <div className="hidden md:block space-y-5">
+                        <button onClick={handleAddToCart} className={`px-6 py-4 ${addButtonClass}`}>
+                            {addButtonContent}
+                        </button>
 
-                    <Link
-                        href="/carrito"
-                        className="block text-center text-sm text-text-secondary hover:text-accent-pink transition-colors"
-                    >
-                        Ver carrito →
-                    </Link>
+                        <Link
+                            href="/carrito"
+                            className="block text-center text-sm text-text-secondary hover:text-accent-pink transition-colors"
+                        >
+                            Ver carrito →
+                        </Link>
+                    </div>
                 </div>
+            </div>
+
+            <div aria-hidden="true" className="md:hidden h-[calc(5rem+env(safe-area-inset-bottom))]" />
+            <div className="md:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-gray-200 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center gap-4">
+                <p className="flex-none text-lg font-bold text-text-primary" aria-live="polite">
+                    {formatCurrency(Number(product.price) * quantity)}
+                </p>
+                <button onClick={handleAddToCart} className={`h-14 px-4 ${addButtonClass}`}>
+                    {addButtonContent}
+                </button>
             </div>
         </div>
     );

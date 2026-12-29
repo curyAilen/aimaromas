@@ -4,9 +4,13 @@ import Link from "next/link";
 import { ShoppingBag, LogIn } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { hasTabBar } from "@/components/layout/TabBar";
 
 export function PublicHeader() {
     const { totalItems } = useCart();
+    // Donde está la barra de abajo, el carrito ya se ve ahí
+    const cartInTabBar = hasTabBar(usePathname());
     const [logoError, setLogoError] = useState(false);
 
     return (
@@ -40,7 +44,7 @@ export function PublicHeader() {
                 <div className="flex items-center gap-2">
                     <Link
                         href="/admin/login"
-                        className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                        className="hidden md:flex w-10 h-10 rounded-full bg-white border border-gray-100 items-center justify-center hover:bg-gray-50 transition-colors"
                         title="Panel de administración"
                     >
                         <LogIn className="w-4 h-4 text-text-primary" />
@@ -48,7 +52,8 @@ export function PublicHeader() {
 
                     <Link
                         href="/carrito"
-                        className="relative flex items-center gap-2 bg-gradient-main text-white rounded-full px-4 py-2.5 text-sm font-medium hover:opacity-90 transition-all active:scale-95"
+                        aria-label="Carrito"
+                        className={`${cartInTabBar ? "hidden md:flex" : "flex"} relative items-center gap-2 bg-gradient-main text-white rounded-full px-4 py-2.5 text-sm font-medium hover:opacity-90 transition-all active:scale-95`}
                     >
                         <ShoppingBag className="w-4 h-4" />
                         <span className="hidden sm:inline">Carrito</span>

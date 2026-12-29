@@ -1,45 +1,13 @@
 import Link from "next/link";
-import { connection } from "next/server";
-import { ensureSchema } from "@/lib/schema";
-import { getSettings, PUBLIC_SETTING_KEYS } from "@/lib/settings";
-import { DEFAULT_SETTINGS } from "@/lib/settings-defaults";
-import { buildWhatsAppUrl, formatCurrency } from "@/lib/whatsapp";
+import { getShopInfo } from "@/lib/shop-info";
 
-/** Pie de la tienda. Los textos salen de Admin → Configuración; lo vacío no se muestra. */
+/** Pie de la tienda. Los textos salen de Admin → Configuración; lo vacío no se muestra.
+ * En el celular no aparece: la misma información está en la pantalla de Ayuda. */
 export async function PublicFooter() {
-    await connection(); // los datos se leen en cada visita, no al compilar
-
-    let settings: Record<keyof typeof DEFAULT_SETTINGS, string> = { ...DEFAULT_SETTINGS };
-    try {
-        await ensureSchema();
-        settings = await getSettings(PUBLIC_SETTING_KEYS);
-    } catch (error) {
-        console.error("Error cargando los datos del pie:", error);
-    }
-
-    const freeFrom = Number(settings.free_shipping_threshold);
-    const shipping = [
-        settings.shipping_info,
-        `Envío gratis en CABA desde ${formatCurrency(freeFrom)}.`,
-    ]
-        .filter(Boolean)
-        .join("\n");
-
-    const info = [
-        { title: "Envíos", text: shipping },
-        { title: "Retiro", text: settings.pickup_info },
-        { title: "Formas de pago", text: settings.payment_methods },
-        { title: "Demora de los productos a pedido", text: settings.lead_time },
-        { title: "Cambios y devoluciones", text: settings.returns_info },
-    ].filter((block) => block.text);
-
-    const whatsappUrl = buildWhatsAppUrl(
-        "Hola! Tengo una consulta sobre la tienda.",
-        settings.whatsapp_number
-    );
+    const { blocks, instagram, whatsappUrl } = await getShopInfo();
 
     return (
-        <footer className="bg-white border-t border-gray-100">
+        <footer className="hidden md:block bg-white border-t border-gray-100">
             <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
                 <div className="space-y-2">
                     <p className="text-base font-bold text-text-primary">AIMA Aromas</p>
@@ -57,7 +25,7 @@ export async function PublicFooter() {
                     </ol>
                 </div>
 
-                {info.map((block) => (
+                {blocks.map((block) => (
                     <div key={block.title} className="space-y-2">
                         <h2 className="font-semibold text-text-primary">{block.title}</h2>
                         <p className="text-text-secondary whitespace-pre-line break-words first-letter:uppercase">
@@ -87,15 +55,15 @@ export async function PublicFooter() {
                                 Escribinos por WhatsApp
                             </a>
                         </li>
-                        {settings.instagram && (
+                        {instagram && (
                             <li>
                                 <a
-                                    href={`https://www.instagram.com/${settings.instagram}`}
+                                    href={`https://www.instagram.com/${instagram}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-block py-1 underline underline-offset-4 hover:text-accent-pink transition-colors"
                                 >
-                                    Instagram @{settings.instagram}
+                                    Instagram @{instagram}
                                 </a>
                             </li>
                         )}

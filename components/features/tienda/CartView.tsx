@@ -54,11 +54,12 @@ export function CartView() {
     }
 
     return (
-        <div className="max-w-5xl mx-auto px-4 py-6 md:py-8 space-y-6">
+        <div className="max-w-5xl mx-auto px-4 py-4 md:py-8 space-y-4 md:space-y-6">
             <div className="flex items-center gap-4">
                 <Link
                     href="/"
-                    className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                    aria-label="Volver a la tienda"
+                    className="hidden md:flex w-10 h-10 rounded-full bg-white border border-gray-100 items-center justify-center hover:bg-gray-50 transition-colors"
                 >
                     <ArrowLeft className="w-4 h-4 text-text-primary" />
                 </Link>
@@ -108,8 +109,9 @@ export function CartView() {
 
                             <div className="flex flex-col items-end gap-2">
                                 <button
+                                    aria-label={`Quitar ${item.product_name}`}
                                     onClick={() => removeItem(item.id_product, item.id_variant)}
-                                    className="w-7 h-7 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
+                                    className="w-10 h-10 md:w-7 md:h-7 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
                                 >
                                     <Trash2 className="w-3.5 h-3.5 text-red-500" />
                                 </button>
@@ -123,7 +125,7 @@ export function CartView() {
                                                 item.quantity - 1
                                             )
                                         }
-                                        className="w-7 h-7 rounded-full hover:bg-white flex items-center justify-center transition-colors text-text-primary font-bold text-sm"
+                                        className="w-10 h-10 md:w-7 md:h-7 rounded-full hover:bg-white flex items-center justify-center transition-colors text-text-primary font-bold text-sm"
                                     >
                                         −
                                     </button>
@@ -138,7 +140,7 @@ export function CartView() {
                                                 item.quantity + 1
                                             )
                                         }
-                                        className="w-7 h-7 rounded-full hover:bg-white flex items-center justify-center transition-colors text-text-primary font-bold text-sm"
+                                        className="w-10 h-10 md:w-7 md:h-7 rounded-full hover:bg-white flex items-center justify-center transition-colors text-text-primary font-bold text-sm"
                                     >
                                         +
                                     </button>
@@ -181,7 +183,7 @@ export function CartView() {
 
                         <Link
                             href="/checkout"
-                            className="block w-full bg-gradient-main text-white rounded-full px-6 py-3.5 text-sm font-semibold text-center hover:opacity-90 transition-all active:scale-95"
+                            className="hidden md:block w-full bg-gradient-main text-white rounded-full px-6 py-3.5 text-sm font-semibold text-center hover:opacity-90 transition-all active:scale-95"
                         >
                             Finalizar pedido
                         </Link>
@@ -194,6 +196,20 @@ export function CartView() {
                         </Link>
                     </div>
                 </div>
+            </div>
+
+            {/* En el celular, el total y el botón quedan fijos sobre la barra de abajo */}
+            <div aria-hidden="true" className="md:hidden h-16" />
+            <div className="md:hidden fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 bg-white border-t border-gray-200 px-4 py-3 flex items-center gap-4">
+                <p className="flex-none text-lg font-bold text-text-primary" aria-live="polite">
+                    {formatCurrency(subtotal)}
+                </p>
+                <Link
+                    href="/checkout"
+                    className="flex-1 h-14 flex items-center justify-center bg-gradient-main text-white rounded-full text-base font-semibold active:scale-95 transition-transform"
+                >
+                    Finalizar pedido
+                </Link>
             </div>
         </div>
     );
