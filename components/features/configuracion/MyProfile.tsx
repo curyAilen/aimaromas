@@ -130,16 +130,16 @@ export function MyProfile() {
     return (
         <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6 space-y-5">
             {/* Header */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex-none w-10 h-10 rounded-xl bg-gradient-soft flex items-center justify-center">
                         <User className="w-5 h-5 text-accent-pink" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                         <h2 className="text-base font-semibold text-text-primary">
                             Mi perfil
                         </h2>
-                        <p className="text-xs text-text-secondary">
+                        <p className="text-xs text-text-secondary break-words">
                             {user.role === "CEO" ? "CEO" : "Gerenta"} · {user.email}
                         </p>
                     </div>
@@ -149,7 +149,8 @@ export function MyProfile() {
                         onClick={() => setEditMode(true)}
                         className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full px-4 py-2 text-sm font-medium hover:bg-gray-50 transition-colors"
                     >
-                        Editar perfil
+                        <span className="hidden md:inline">Editar perfil</span>
+                        <span className="md:hidden">Editar</span>
                     </button>
                 )}
             </div>

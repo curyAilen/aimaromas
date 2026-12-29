@@ -94,7 +94,7 @@ export function ResellerList() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-bold text-text-primary">
                         Revendedoras
@@ -116,7 +116,8 @@ export function ResellerList() {
                         className="flex items-center gap-2 bg-gradient-main text-white rounded-full px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-all active:scale-95"
                     >
                         <Plus className="w-4 h-4" />
-                        Nueva revendedora
+                        <span className="hidden md:inline">Nueva revendedora</span>
+                        <span className="md:hidden">Nueva</span>
                     </Link>
                 </div>
             </div>
@@ -216,14 +217,14 @@ export function ResellerList() {
                             <div className="flex items-center justify-end gap-1 pt-3 border-t border-gray-100">
                                 <Link
                                     href={`/admin/revendedoras/${reseller.id_reseller}`}
-                                    className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
+                                    className="w-10 h-10 md:w-8 md:h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
                                     title="Ver ficha"
                                 >
                                     <Eye className="w-4 h-4 text-text-secondary" />
                                 </Link>
                                 <Link
                                     href={`/admin/revendedoras/${reseller.id_reseller}/editar`}
-                                    className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
+                                    className="w-10 h-10 md:w-8 md:h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
                                     title="Editar"
                                 >
                                     <Pencil className="w-4 h-4 text-text-secondary" />
@@ -232,7 +233,7 @@ export function ResellerList() {
                                     onClick={() =>
                                         handleDelete(reseller.id_reseller, reseller.name)
                                     }
-                                    className="w-8 h-8 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
+                                    className="w-10 h-10 md:w-8 md:h-8 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
                                     title="Eliminar"
                                 >
                                     <Trash2 className="w-4 h-4 text-red-500" />

@@ -106,7 +106,7 @@ export function ClientForm({ clientId }: ClientFormProps) {
 
                 <Link
                     href="/admin/clientes"
-                    className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                    className="flex-none w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
                 >
                     <ArrowLeft className="w-4 h-4 text-text-primary" />
                 </Link>
@@ -124,7 +124,7 @@ export function ClientForm({ clientId }: ClientFormProps) {
 
             <form
                 onSubmit={handleSubmit}
-                className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6 space-y-5"
+                className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-4 md:p-6 space-y-5"
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <Field label="Nombre completo *">
@@ -195,10 +195,10 @@ export function ClientForm({ clientId }: ClientFormProps) {
                     </div>
                 )}
 
-                <div className="flex items-center justify-end gap-3 pt-2">
+                <div className="barra-guardar flex items-center justify-end gap-3 pt-2">
                     <Link
                         href={`/admin/clientes/${clientId}`}
-                        className="px-5 py-2.5 rounded-full text-sm font-medium text-text-secondary hover:bg-gray-50 transition-colors"
+                        className="hidden md:block px-5 py-2.5 rounded-full text-sm font-medium text-text-secondary hover:bg-gray-50 transition-colors"
                     >
                         Cancelar
                     </Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileRow, RowBadge } from "@/components/ui/MobileRow";
 import { useEffect, useState } from "react";
 import { usePagination } from "@/components/ui/Pagination";
 import Link from "next/link";
@@ -160,15 +161,15 @@ export function ClientDetail({ clientId }: ClientDetailProps) {
     return (
         <div className="space-y-6 max-w-5xl mx-auto">
             {/* Header */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 md:gap-4">
                 <Link
                     href="/admin/clientes"
-                    className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                    className="flex-none w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
                 >
                     <ArrowLeft className="w-4 h-4 text-text-primary" />
                 </Link>
-                <div className="flex-1">
-                    <h1 className="text-2xl font-bold text-text-primary">
+                <div className="flex-1 min-w-0">
+                    <h1 className="text-xl md:text-2xl break-words font-bold text-text-primary">
                         {client.name}
                     </h1>
                     <p className="text-sm text-text-secondary mt-1">
@@ -183,25 +184,27 @@ export function ClientDetail({ clientId }: ClientDetailProps) {
                 <div className="flex items-center gap-2">
                     <Link
                         href={`/admin/clientes/${clientId}/editar`}
-                        className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full px-4 py-2.5 text-sm font-medium hover:bg-gray-50 transition-colors"
+                        aria-label="Editar"
+                        className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full p-3 md:px-4 md:py-2.5 text-sm font-medium hover:bg-gray-50 transition-colors"
                     >
                         <Pencil className="w-4 h-4" />
-                        Editar
+                        <span className="hidden md:inline">Editar</span>
                     </Link>
                     <button
                         onClick={handleDelete}
-                        className="flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-full px-4 py-2.5 text-sm font-medium hover:bg-red-50 transition-colors"
+                        aria-label="Eliminar"
+                        className="flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-full p-3 md:px-4 md:py-2.5 text-sm font-medium hover:bg-red-50 transition-colors"
                     >
                         <Trash2 className="w-4 h-4" />
-                        Eliminar
+                        <span className="hidden md:inline">Eliminar</span>
                     </button>
                 </div>
             </div>
 
             {/* Ficha del cliente */}
             <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 p-6">
-                <div className="flex items-start gap-5">
-                    <div className="w-16 h-16 rounded-full bg-gradient-main flex items-center justify-center text-white text-xl font-bold flex-shrink-0">
+                <div className="flex flex-col md:flex-row md:items-start gap-5">
+                    <div className="hidden md:flex w-16 h-16 rounded-full bg-gradient-main items-center justify-center text-white text-xl font-bold flex-shrink-0">
                         {getInitials(client.name)}
                     </div>
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -213,9 +216,12 @@ export function ClientDetail({ clientId }: ClientDetailProps) {
                                 <p className="text-[10px] text-text-secondary uppercase tracking-wide">
                                     Teléfono
                                 </p>
-                                <p className="text-sm font-medium text-text-primary">
+                                <a
+                                    href={`tel:${client.phone}`}
+                                    className="text-sm font-medium text-text-primary underline underline-offset-4"
+                                >
                                     {client.phone}
-                                </p>
+                                </a>
                             </div>
                         </div>
 
@@ -262,7 +268,7 @@ export function ClientDetail({ clientId }: ClientDetailProps) {
                                             Cumpleaños
                                         </p>
                                         <p className="text-sm font-medium text-text-primary">
-                                            {new Date(client.birthday).toLocaleDateString("es-AR", {
+                                            {new Date(client.birthday).toLocaleDateString("es-AR", { timeZone: "UTC",
                                                 day: "2-digit",
                                                 month: "long",
                                             })}
@@ -368,7 +374,33 @@ export function ClientDetail({ clientId }: ClientDetailProps) {
                         Este cliente todavía no tiene pedidos
                     </div>
                 ) : (
-                    <table className="w-full">
+                    <>
+                    <ul className="md:hidden border-t border-gray-100">
+                        {pagedOrders.map((order) => (
+                            <MobileRow
+                                key={order.id_order}
+                                href={`/admin/pedidos/${order.id_order}`}
+                                title={`Pedido #${order.id_order}`}
+                                subtitle={new Date(order.createdAt).toLocaleDateString("es-AR")}
+                                value={formatCurrency(order.total)}
+                                badges={
+                                    order.status === "cancelled" ? (
+                                        <RowBadge tone="gray">Cancelado</RowBadge>
+                                    ) : (
+                                        <>
+                                            <RowBadge tone={order.paid_at ? "green" : "orange"}>
+                                                {order.paid_at ? "Pagado" : "Sin pagar"}
+                                            </RowBadge>
+                                            <RowBadge tone={order.delivered_at ? "green" : "yellow"}>
+                                                {order.delivered_at ? "Entregado" : "Sin entregar"}
+                                            </RowBadge>
+                                        </>
+                                    )
+                                }
+                            />
+                        ))}
+                    </ul>
+                    <table className="hidden md:table w-full">
                         <thead>
                             <tr className="text-left text-xs text-text-secondary border-y border-gray-100">
                                 <th className="px-6 py-3 font-medium">#</th>
@@ -446,6 +478,7 @@ export function ClientDetail({ clientId }: ClientDetailProps) {
                             })}
                         </tbody>
                     </table>
+                    </>
                 )}
             </div>
             {orders.length > 0 && <div className="px-2">{pagination}</div>}

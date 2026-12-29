@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileRow } from "@/components/ui/MobileRow";
 import { useEffect, useState } from "react";
 import { usePagination } from "@/components/ui/Pagination";
 import Link from "next/link";
@@ -84,7 +85,8 @@ export function ClientList() {
                         className="flex items-center gap-2 bg-gradient-main text-white rounded-full px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-all active:scale-95"
                     >
                         <Plus className="w-4 h-4" />
-                        Nuevo cliente
+                        <span className="hidden md:inline">Nuevo cliente</span>
+                        <span className="md:hidden">Nuevo</span>
                     </Link>
                 </div>
             </div>
@@ -114,80 +116,103 @@ export function ClientList() {
                             : "Todavía no hay clientes. Creá el primero."}
                     </div>
                 ) : (
-                    <table className="w-full">
-                        <thead>
-                            <tr className="text-left text-xs text-text-secondary border-b border-gray-100">
-                                <th className="px-6 py-3 font-medium">Nombre</th>
-                                <th className="px-6 py-3 font-medium">Teléfono</th>
-                                <th className="px-6 py-3 font-medium">Email</th>
-                                <th className="px-6 py-3 font-medium">Cumpleaños</th>
-                                <th className="px-6 py-3 font-medium text-right">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                    <>
+                        <ul className="md:hidden">
                             {pagedClients.map((client) => (
-                                <tr
+                                <MobileRow
                                     key={client.id_client}
-                                    className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors"
-                                >
-                                    <td className="px-6 py-4">
-                                        <Link
-                                            href={`/admin/clientes/${client.id_client}`}
-                                            className="text-sm font-medium text-text-primary hover:text-accent-pink transition-colors"
-                                        >
-                                            {client.name}
-                                        </Link>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-text-secondary">
-                                        {client.phone}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-text-secondary">
-                                        {client.email || "—"}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-text-secondary">
-                                        <div className="flex items-center gap-2">
-                                            {client.birthday
-                                                ? new Date(client.birthday).toLocaleDateString("es-AR", {
+                                    href={`/admin/clientes/${client.id_client}`}
+                                    title={client.name}
+                                    subtitle={client.phone}
+                                    value={
+                                        isBirthdaySoon(client.birthday) && client.birthday ? (
+                                            <span className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
+                                                <Cake className="w-4 h-4 text-accent-pink" />
+                                                {new Date(client.birthday).toLocaleDateString("es-AR", { timeZone: "UTC",
                                                     day: "2-digit",
                                                     month: "2-digit",
-                                                })
-                                                : "—"}
-                                            {isBirthdaySoon(client.birthday) && (
-                                                <span title="Cumpleaños próximo">
-                                                    <Cake className="w-4 h-4 text-accent-pink" />
-                                                </span>
-                                            )}
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center justify-end gap-2">
+                                                })}
+                                            </span>
+                                        ) : undefined
+                                    }
+                                />
+                            ))}
+                        </ul>
+                        <table className="hidden md:table w-full">
+                            <thead>
+                                <tr className="text-left text-xs text-text-secondary border-b border-gray-100">
+                                    <th className="px-6 py-3 font-medium">Nombre</th>
+                                    <th className="px-6 py-3 font-medium">Teléfono</th>
+                                    <th className="px-6 py-3 font-medium">Email</th>
+                                    <th className="px-6 py-3 font-medium">Cumpleaños</th>
+                                    <th className="px-6 py-3 font-medium text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {pagedClients.map((client) => (
+                                    <tr
+                                        key={client.id_client}
+                                        className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors"
+                                    >
+                                        <td className="px-6 py-4">
                                             <Link
                                                 href={`/admin/clientes/${client.id_client}`}
-                                                className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
-                                                title="Ver ficha"
+                                                className="text-sm font-medium text-text-primary hover:text-accent-pink transition-colors"
                                             >
-                                                <Eye className="w-4 h-4 text-text-secondary" />
+                                                {client.name}
                                             </Link>
-                                            <Link
-                                                href={`/admin/clientes/${client.id_client}/editar`}
-                                                className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
-                                                title="Editar"
-                                            >
-                                                <Pencil className="w-4 h-4 text-text-secondary" />
-                                            </Link>
-                                            <button
-                                                onClick={() => handleDelete(client.id_client, client.name)}
-                                                className="w-8 h-8 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
-                                                title="Eliminar"
-                                            >
-                                                <Trash2 className="w-4 h-4 text-red-500" />
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-text-secondary">
+                                            {client.phone}
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-text-secondary">
+                                            {client.email || "—"}
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-text-secondary">
+                                            <div className="flex items-center gap-2">
+                                                {client.birthday
+                                                    ? new Date(client.birthday).toLocaleDateString("es-AR", { timeZone: "UTC",
+                                                        day: "2-digit",
+                                                        month: "2-digit",
+                                                    })
+                                                    : "—"}
+                                                {isBirthdaySoon(client.birthday) && (
+                                                    <span title="Cumpleaños próximo">
+                                                        <Cake className="w-4 h-4 text-accent-pink" />
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center justify-end gap-2">
+                                                <Link
+                                                    href={`/admin/clientes/${client.id_client}`}
+                                                    className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
+                                                    title="Ver ficha"
+                                                >
+                                                    <Eye className="w-4 h-4 text-text-secondary" />
+                                                </Link>
+                                                <Link
+                                                    href={`/admin/clientes/${client.id_client}/editar`}
+                                                    className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
+                                                    title="Editar"
+                                                >
+                                                    <Pencil className="w-4 h-4 text-text-secondary" />
+                                                </Link>
+                                                <button
+                                                    onClick={() => handleDelete(client.id_client, client.name)}
+                                                    className="w-8 h-8 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
+                                                    title="Eliminar"
+                                                >
+                                                    <Trash2 className="w-4 h-4 text-red-500" />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </>
                 )}
             </div>
             {!loading && clients.length > 0 && pagination}

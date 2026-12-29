@@ -95,12 +95,12 @@ export function BirthdayList() {
             </div>
 
             {/* Filtros */}
-            <div className="flex gap-2 overflow-x-auto pb-2">
+            <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0">
                 {ranges.map((r) => (
                     <button
                         key={r.value}
                         onClick={() => setRange(r.value)}
-                        className={`px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all ${range === r.value
+                        className={`px-4 py-3 md:py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all ${range === r.value
                             ? "bg-gradient-main text-white shadow-md shadow-accent-pink/20"
                             : "bg-white text-text-secondary border border-gray-100 hover:border-accent-pink/50"
                             }`}
@@ -159,7 +159,7 @@ export function BirthdayList() {
                                             <Cake className="w-3 h-3" />
                                             {new Date(client.next_birthday).toLocaleDateString(
                                                 "es-AR",
-                                                { day: "2-digit", month: "long" }
+                                                { timeZone: "UTC", day: "2-digit", month: "long" }
                                             )}
                                         </span>
                                         <span>

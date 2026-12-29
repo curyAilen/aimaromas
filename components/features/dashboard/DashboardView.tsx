@@ -505,7 +505,7 @@ export function DashboardView() {
                                         {b.name}
                                     </p>
                                     <p className="text-[10px] text-text-secondary mt-1">
-                                        {new Date(b.next_birthday).toLocaleDateString("es-AR", {
+                                        {new Date(b.next_birthday).toLocaleDateString("es-AR", { timeZone: "UTC",
                                             day: "2-digit",
                                             month: "short",
                                         })}

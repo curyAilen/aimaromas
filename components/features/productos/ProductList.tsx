@@ -154,7 +154,7 @@ export function ProductList() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 md:gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-text-primary">Catálogo</h1>
                     <p className="text-sm text-text-secondary mt-1">
@@ -166,7 +166,7 @@ export function ProductList() {
                     <div className="flex items-center bg-white rounded-full border border-gray-100 p-1">
                         <button
                             onClick={() => setViewMode("card")}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${viewMode === "card"
+                            className={`w-10 h-10 md:w-8 md:h-8 rounded-full flex items-center justify-center transition-colors ${viewMode === "card"
                                     ? "bg-gradient-main text-white"
                                     : "text-text-secondary hover:bg-gray-50"
                                 }`}
@@ -176,7 +176,7 @@ export function ProductList() {
                         </button>
                         <button
                             onClick={() => setViewMode("list")}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${viewMode === "list"
+                            className={`w-10 h-10 md:w-8 md:h-8 rounded-full flex items-center justify-center transition-colors ${viewMode === "list"
                                     ? "bg-gradient-main text-white"
                                     : "text-text-secondary hover:bg-gray-50"
                                 }`}
@@ -199,7 +199,8 @@ export function ProductList() {
                             className="flex items-center gap-2 bg-gradient-main text-white rounded-full px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-all active:scale-95"
                         >
                             <Plus className="w-4 h-4" />
-                            Nuevo producto
+                        <span className="hidden md:inline">Nuevo producto</span>
+                        <span className="md:hidden">Nuevo</span>
                         </Link>
                     </div>
                 </div>
@@ -277,7 +278,7 @@ function CardView({
     onDelete: (id: number, name: string) => void;
 }) {
     return (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
             {products.map((product) => {
                 const mainImage = product.images?.[0]?.url;
                 return (
@@ -287,7 +288,12 @@ function CardView({
                             }`}
                     >
                         {/* Imagen */}
-                        <div className="aspect-square bg-gradient-soft relative overflow-hidden">
+                        <Link
+                            href={`/admin/catalogo/${product.id_product}`}
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            className="block aspect-square bg-gradient-soft relative overflow-hidden"
+                        >
                             {mainImage ? (
                                 <img
                                     src={mainImage}
@@ -304,7 +310,7 @@ function CardView({
                                     +{product.images.length - 1}
                                 </span>
                             )}
-                        </div>
+                        </Link>
 
                         <div className="p-3">
                             <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
@@ -324,29 +330,31 @@ function CardView({
                                 {formatCurrency(product.price)}
                             </p>
 
-                            <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
+                            <div className="flex flex-wrap items-center justify-between mt-2 pt-2 border-t border-gray-100">
                                 <div className="flex flex-col gap-0.5">
                                     <StockBadge status={product.stock_status} />
-                                    <span className="text-[9px] text-text-secondary">
+                                    <span className="text-[11px] md:text-[9px] text-text-secondary">
                                         Stock: {product.stock || 0}
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-0.5">
                                     <Link
                                         href={`/admin/catalogo/${product.id_product}`}
-                                        className="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
+                                        className="w-9 h-10 md:w-6 md:h-6 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
                                         title="Editar"
+                                        aria-label={`Editar ${product.name}`}
                                     >
-                                        <Pencil className="w-3 h-3 text-text-secondary" />
+                                        <Pencil className="w-4 h-4 md:w-3 md:h-3 text-text-secondary" />
                                     </Link>
                                     <button
                                         onClick={() =>
                                             onDelete(product.id_product, product.name)
                                         }
-                                        className="w-6 h-6 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
+                                        className="w-9 h-10 md:w-6 md:h-6 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
                                         title="Eliminar"
+                                        aria-label={`Eliminar ${product.name}`}
                                     >
-                                        <Trash2 className="w-3 h-3 text-red-500" />
+                                        <Trash2 className="w-4 h-4 md:w-3 md:h-3 text-red-500" />
                                     </button>
                                 </div>
                             </div>
@@ -376,9 +384,83 @@ function ListView({
     stockDrafts: Record<number, string>;
     setStockDrafts: React.Dispatch<React.SetStateAction<Record<number, string>>>;
 }) {
+    function stockInput(product: ProductWithVariants) {
+        const stockValue =
+            stockDrafts[product.id_product] !== undefined
+                ? stockDrafts[product.id_product]
+                : String(product.stock || 0);
+        const isUpdatingStock = updatingStockId === product.id_product;
+        const hasDraft = stockDrafts[product.id_product] !== undefined;
+
+        return (
+            <div className="flex items-center justify-center gap-2">
+                <input
+                    aria-label={`Stock de ${product.name}`}
+                    type="number"
+                    min="0"
+                    value={stockValue}
+                    onChange={(e) =>
+                        setStockDrafts((prev) => ({
+                            ...prev,
+                            [product.id_product]: e.target.value,
+                        }))
+                    }
+                    onBlur={() => {
+                        if (
+                            hasDraft &&
+                            Number(stockValue) !== Number(product.stock || 0)
+                        ) {
+                            onStockUpdate(
+                                product.id_product,
+                                Number(stockValue)
+                            );
+                        }
+                    }}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                            e.currentTarget.blur();
+                        }
+                    }}
+                    className="w-20 text-center px-2 py-2 md:py-1.5 rounded-lg border border-gray-200 text-sm outline-none focus:border-accent-pink/50"
+                />
+                {isUpdatingStock && (
+                    <Loader2 className="w-3.5 h-3.5 text-accent-pink animate-spin" />
+                )}
+                {hasDraft && !isUpdatingStock && (
+                    <span className="text-[9px] text-orange-500 font-medium">
+                        •
+                    </span>
+                )}
+            </div>
+        );
+    }
+
     return (
         <div className="bg-white rounded-3xl shadow-card border border-gray-100/50 overflow-hidden">
-            <table className="w-full">
+            <ul className="md:hidden">
+                {products.map((product) => (
+                    <li
+                        key={product.id_product}
+                        className={`flex items-center gap-3 border-b border-gray-100 last:border-0 ${product.stock_status === "discontinued" ? "opacity-60" : ""
+                            }`}
+                    >
+                        <Link
+                            href={`/admin/catalogo/${product.id_product}`}
+                            className="flex-1 min-w-0 py-4 pl-4 active:bg-gray-50"
+                        >
+                            <p className="text-sm font-semibold text-text-primary break-words">
+                                {product.name}
+                            </p>
+                            <p className="text-xs text-gray-500 mt-0.5">
+                                {product.category_name} · {formatCurrency(product.price)}
+                                {product.active === 0 && " · Inactivo"}
+                            </p>
+                        </Link>
+                        <div className="flex-none pr-4">{stockInput(product)}</div>
+                    </li>
+                ))}
+            </ul>
+            <table className="hidden md:table w-full">
                 <thead>
                     <tr className="text-left text-xs text-text-secondary border-b border-gray-100 bg-gray-50/50">
                         <th className="px-4 py-3 font-medium">Producto</th>
@@ -393,13 +475,6 @@ function ListView({
                 </thead>
                 <tbody>
                     {products.map((product) => {
-                        const stockValue =
-                            stockDrafts[product.id_product] !== undefined
-                                ? stockDrafts[product.id_product]
-                                : String(product.stock || 0);
-                        const isUpdatingStock = updatingStockId === product.id_product;
-                        const hasDraft = stockDrafts[product.id_product] !== undefined;
-
                         return (
                             <tr
                                 key={product.id_product}
@@ -435,44 +510,7 @@ function ListView({
                                     {formatCurrency(product.price)}
                                 </td>
                                 <td className="px-4 py-3">
-                                    <div className="flex items-center justify-center gap-2">
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            value={stockValue}
-                                            onChange={(e) =>
-                                                setStockDrafts((prev) => ({
-                                                    ...prev,
-                                                    [product.id_product]: e.target.value,
-                                                }))
-                                            }
-                                            onBlur={() => {
-                                                if (
-                                                    hasDraft &&
-                                                    Number(stockValue) !== Number(product.stock || 0)
-                                                ) {
-                                                    onStockUpdate(
-                                                        product.id_product,
-                                                        Number(stockValue)
-                                                    );
-                                                }
-                                            }}
-                                            onKeyDown={(e) => {
-                                                if (e.key === "Enter") {
-                                                    e.currentTarget.blur();
-                                                }
-                                            }}
-                                            className="w-20 text-center px-2 py-1.5 rounded-lg border border-gray-200 text-sm outline-none focus:border-accent-pink/50"
-                                        />
-                                        {isUpdatingStock && (
-                                            <Loader2 className="w-3.5 h-3.5 text-accent-pink animate-spin" />
-                                        )}
-                                        {hasDraft && !isUpdatingStock && (
-                                            <span className="text-[9px] text-orange-500 font-medium">
-                                                •
-                                            </span>
-                                        )}
-                                    </div>
+                                    {stockInput(product)}
                                 </td>
                                 <td className="px-4 py-3">
                                     {product.variants && product.variants.length > 0 ? (
@@ -506,6 +544,7 @@ function ListView({
                                             href={`/admin/catalogo/${product.id_product}`}
                                             className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
                                             title="Editar"
+                                        aria-label={`Editar ${product.name}`}
                                         >
                                             <Pencil className="w-4 h-4 text-text-secondary" />
                                         </Link>
@@ -515,6 +554,7 @@ function ListView({
                                             }
                                             className="w-8 h-8 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
                                             title="Eliminar"
+                                        aria-label={`Eliminar ${product.name}`}
                                         >
                                             <Trash2 className="w-4 h-4 text-red-500" />
                                         </button>

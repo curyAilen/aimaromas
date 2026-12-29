@@ -260,7 +260,7 @@ export function OrderForm({ preselectedClientId }: OrderFormProps) {
             <div className="flex items-center gap-4">
                 <Link
                     href="/admin/pedidos"
-                    className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                    className="flex-none w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
                 >
                     <ArrowLeft className="w-4 h-4 text-text-primary" />
                 </Link>
@@ -515,10 +515,13 @@ export function OrderForm({ preselectedClientId }: OrderFormProps) {
                     </div>
                 )}
 
-                <div className="flex items-center justify-end gap-3">
+                <div className="barra-guardar flex items-center justify-end gap-3">
+                    <p className="md:hidden flex-none text-lg font-bold text-text-primary" aria-live="polite">
+                        {formatCurrency(total)}
+                    </p>
                     <Link
                         href="/admin/pedidos"
-                        className="px-5 py-2.5 rounded-full text-sm font-medium text-text-secondary hover:bg-gray-50 transition-colors"
+                        className="hidden md:block px-5 py-2.5 rounded-full text-sm font-medium text-text-secondary hover:bg-gray-50 transition-colors"
                     >
                         Cancelar
                     </Link>
@@ -532,7 +535,7 @@ export function OrderForm({ preselectedClientId }: OrderFormProps) {
                             ? "Guardando..."
                             : isAdmin
                                 ? "Guardar pedido"
-                                : "Guardar y enviar por WhatsApp"}
+                                : "Guardar y enviar"}
                     </button>
                 </div>
             </form>
@@ -560,6 +563,11 @@ export function OrderForm({ preselectedClientId }: OrderFormProps) {
 /* ============================================================
    SELECTOR DE PRODUCTOS
    ============================================================ */
+/** En el celular la lista de productos puede abrirse detrás de la barra de guardar. */
+function scrollToView(element: HTMLElement | null) {
+    element?.scrollIntoView({ block: "nearest" });
+}
+
 function ProductPicker({
     products,
     onAdd,
@@ -588,7 +596,10 @@ function ProductPicker({
             </button>
 
             {open && (
-                <div className="absolute z-20 top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-2xl shadow-popup overflow-hidden">
+                <div
+                    ref={scrollToView}
+                    className="absolute z-20 top-full left-0 right-0 mt-2 scroll-mt-20 scroll-mb-24 bg-white border border-gray-100 rounded-2xl shadow-popup overflow-hidden"
+                >
                     <div className="p-3 border-b border-gray-100">
                         <input
                             type="text"
@@ -599,7 +610,7 @@ function ProductPicker({
                             className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm outline-none focus:border-accent-pink/50"
                         />
                     </div>
-                    <div className="max-h-64 overflow-y-auto">
+                    <div className="max-h-[45vh] md:max-h-64 overflow-y-auto">
                         {filtered.length === 0 ? (
                             <div className="p-4 text-center text-text-secondary text-sm">
                                 No hay productos
@@ -672,9 +683,9 @@ function OrderItemRow({
     }, [item.id_product]);
 
     return (
-        <div className="flex flex-col md:flex-row md:items-center gap-3 p-3 bg-gray-50/50 rounded-2xl">
-            <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-text-primary truncate">
+        <div className="flex flex-wrap md:flex-nowrap items-center gap-3 p-3 bg-gray-50 rounded-2xl">
+            <div className="basis-[calc(100%-3.5rem)] md:basis-0 md:flex-1 min-w-0">
+                <p className="text-sm font-medium text-text-primary md:truncate">
                     {item.product_name}
                 </p>
                 <p className="text-xs text-text-secondary">
@@ -690,7 +701,7 @@ function OrderItemRow({
                         const v = variants.find((x) => x.id_variant === vid);
                         onUpdateVariant(vid, v?.scent || null);
                     }}
-                    className="px-3 py-2 rounded-lg border border-gray-200 text-sm outline-none focus:border-accent-pink/50 bg-white"
+                    className="order-1 md:order-none basis-full md:basis-auto min-w-0 px-3 py-2 rounded-lg border border-gray-200 text-sm outline-none focus:border-accent-pink/50 bg-white"
                 >
                     <option value="">Sin fragancia</option>
                     {variants.map((v) => (
@@ -701,11 +712,12 @@ function OrderItemRow({
                 </select>
             )}
 
-            <div className="flex items-center gap-2">
+            <div className="order-1 md:order-none flex items-center gap-2">
                 <button
                     type="button"
+                    aria-label="Restar uno"
                     onClick={() => onUpdateQuantity(item.quantity - 1)}
-                    className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-white transition-colors"
+                    className="w-11 h-11 md:w-8 md:h-8 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-white transition-colors"
                 >
                     −
                 </button>
@@ -718,21 +730,23 @@ function OrderItemRow({
                 />
                 <button
                     type="button"
+                    aria-label="Sumar uno"
                     onClick={() => onUpdateQuantity(item.quantity + 1)}
-                    className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-white transition-colors"
+                    className="w-11 h-11 md:w-8 md:h-8 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-white transition-colors"
                 >
                     +
                 </button>
             </div>
 
-            <div className="text-sm font-bold text-accent-pink md:w-24 md:text-right">
+            <div className="order-1 md:order-none ml-auto md:ml-0 text-sm font-bold text-accent-pink md:w-24 md:text-right">
                 {formatCurrency(item.unit_price * item.quantity)}
             </div>
 
             <button
                 type="button"
                 onClick={onRemove}
-                className="w-8 h-8 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
+                aria-label={`Quitar ${item.product_name}`}
+                className="w-11 h-11 md:w-8 md:h-8 rounded-full hover:bg-red-50 flex items-center justify-center transition-colors"
             >
                 <Trash2 className="w-4 h-4 text-red-500" />
             </button>

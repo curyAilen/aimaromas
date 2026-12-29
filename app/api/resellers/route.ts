@@ -19,6 +19,7 @@ export async function GET() {
         r.dni,
         r.address,
         r.notes,
+        r.default_commission_percent,
         r.active,
         r.createdAt,
         (SELECT COUNT(*) FROM orders o WHERE o.id_reseller = r.id_reseller AND o.status != 'cancelled') AS order_count,

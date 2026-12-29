@@ -68,14 +68,15 @@ export function CsvExportButton({ files, label = "Exportar CSV" }: CsvExportButt
                 type="button"
                 onClick={() => (single ? run([files[0].type]) : setOpen((v) => !v))}
                 disabled={loading}
-                className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full px-4 py-2.5 text-sm font-medium hover:bg-gray-50 transition-colors disabled:opacity-60"
+                aria-label={label}
+                className="flex items-center gap-2 bg-white border border-gray-200 text-text-primary rounded-full px-4 py-3 md:py-2.5 text-sm font-medium hover:bg-gray-50 transition-colors disabled:opacity-60"
             >
                 {loading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                     <Download className="w-4 h-4" />
                 )}
-                {label}
+                <span className="hidden md:inline">{label}</span>
                 {!single && <ChevronDown className="w-3.5 h-3.5 text-text-secondary" />}
             </button>
 
@@ -88,7 +89,7 @@ export function CsvExportButton({ files, label = "Exportar CSV" }: CsvExportButt
                                 key={file.type}
                                 type="button"
                                 onClick={() => run([file.type])}
-                                className="w-full text-left px-3 py-2 rounded-xl text-sm text-text-primary hover:bg-gray-50 transition-colors"
+                                className="w-full text-left px-3 py-3 md:py-2 rounded-xl text-sm text-text-primary hover:bg-gray-50 transition-colors"
                             >
                                 {file.label}
                             </button>
@@ -97,7 +98,7 @@ export function CsvExportButton({ files, label = "Exportar CSV" }: CsvExportButt
                         <button
                             type="button"
                             onClick={() => run(files.map((f) => f.type))}
-                            className="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-text-primary hover:bg-gray-50 transition-colors"
+                            className="w-full text-left px-3 py-3 md:py-2 rounded-xl text-sm font-medium text-text-primary hover:bg-gray-50 transition-colors"
                         >
                             Descargar todos
                         </button>
