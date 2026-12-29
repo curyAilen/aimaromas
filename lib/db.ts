@@ -33,8 +33,19 @@ function createPool() {
     });
 }
 
-export const pool = globalForDb.pool ?? createPool();
-
-if (process.env.NODE_ENV !== "production") {
-    globalForDb.pool = pool;
+function getPool(): mysql.Pool {
+    return (globalForDb.pool ??= createPool());
 }
+
+/**
+ * La conexión se arma recién con la primera consulta. Así `next build` puede
+ * cargar las rutas sin las variables de la base (por ejemplo, en las vistas
+ * previas de Vercel). Si faltan, el error aparece al consultar.
+ */
+export const pool = new Proxy({} as mysql.Pool, {
+    get(_target, property) {
+        const real = getPool();
+        const value = Reflect.get(real, property, real);
+        return typeof value === "function" ? value.bind(real) : value;
+    },
+});
